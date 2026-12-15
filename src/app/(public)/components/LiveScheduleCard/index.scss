@@ -1,0 +1,77 @@
+.live-schedule-card {
+  background-color: #ffffff;
+  border: 2px solid #14213d;
+  box-shadow: 6px 6px 0 #14213d;
+
+  @media (min-width: 640px) {
+    box-shadow: 10px 10px 0 #14213d;
+  }
+
+  .live-schedule-head {
+    border-bottom: 1px solid #aeb9c8;
+  }
+
+  .live-schedule-pill {
+    border: 1px solid #14213d;
+    background-color: #ffffff;
+  }
+
+  .live-schedule-grid-head {
+    background-color: #eef2f6;
+    border-bottom: 1px solid #aeb9c8;
+  }
+
+  .live-schedule-row {
+    border-bottom: 1px solid #cbd5e1;
+
+    &:last-child {
+      border-bottom: 1px solid #aeb9c8;
+    }
+  }
+
+  .live-schedule-slot-booked {
+    background-color: #ff6b35;
+    border: 1.5px solid #14213d;
+    color: #ffffff;
+  }
+
+  .live-schedule-slot-available {
+    background-color: #a8e6d1;
+    border: 1.5px solid #14213d;
+    color: #14213d;
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease,
+      background-color 0.15s ease;
+
+    &:hover {
+      background-color: #93dfc5;
+      transform: translateY(-1px);
+      box-shadow: 2px 2px 0 #14213d;
+    }
+  }
+
+  .live-schedule-slot-selected {
+    background-color: #2446d8;
+    border: 1.5px solid #14213d;
+    color: #ffffff;
+    box-shadow: 2px 2px 0 #14213d;
+  }
+
+  .live-schedule-slot-group {
+    background-color: #dce3ff;
+    border: 1.5px solid #14213d;
+    color: #14213d;
+  }
+
+  .live-schedule-now-line {
+    left: 48.5%;
+    width: 2px;
+    background-color: #ff6b35;
+  }
+
+  .live-schedule-now-badge {
+    background-color: #ff6b35;
+    color: #ffffff;
+  }
+}

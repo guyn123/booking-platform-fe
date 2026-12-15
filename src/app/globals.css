@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* blue */
+  --color-blue-main-950: #162b55;
+  --color-shade-0: #ffffff;
+  --color-iron-800: #394353;
+  --color-iron-200-line: #d5dbe2;
+
+  /* Sports Booking Landing Page tokens from Figma */
+  --color-booking-ink: #14213d;
+  --color-booking-blue: #2446d8;
+  --color-booking-mint: #a8e6d1;
+  --color-booking-mint-grid: #8abfb3;
+  --color-booking-orange: #ff6b35;
+  --color-booking-lavender: #dce3ff;
+  --color-booking-header: #f4f8fb;
+  --color-booking-surface: #f4f7fa;
+  --color-booking-surface-grid: #e9edf1;
+  --color-booking-table-head: #eef2f6;
+  --color-booking-muted: #4f5f75;
+  --color-booking-border-soft: #cbd5e1;
+  --color-booking-border-mid: #aeb9c8;
+}

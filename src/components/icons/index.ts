@@ -1,0 +1,11 @@
+export { default as IconMagnifyingGlass } from './IconMagnifyingGlass';
+export { default as IconPlus } from './IconPlus';
+export { default as IconFileArrowDown } from './IconFileArrowDown';
+export { default as IconCaretLeft } from './IconCaretLeft';
+export { default as IconCaretRight } from './IconCaretRight';
+export { default as IconPencilSimpleLine } from './IconPencilSimpleLine';
+export { default as IconTrashSimple } from './IconTrashSimple';
+export { default as IconDotsThreeVertical } from './IconDotsThreeVertical';
+export { default as IconCopy } from './IconCopy';
+export { default as IconPause } from './IconPause';
+export { default as IconProhibit } from './IconProhibit';

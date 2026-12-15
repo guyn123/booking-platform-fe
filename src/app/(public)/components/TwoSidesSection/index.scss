@@ -1,0 +1,47 @@
+.two-sides-section {
+  background-color: #f4f7fa;
+
+  .two-sides-inner {
+    max-width: 1224px;
+    margin: 0 auto;
+  }
+
+  .two-sides-eyebrow-line {
+    display: inline-block;
+    width: 36px;
+    height: 2px;
+    background-color: #2446d8;
+    flex-shrink: 0;
+  }
+
+  .two-sides-tab-active {
+    background-color: #2446d8;
+    color: #ffffff;
+    border: 2px solid #14213d;
+    border-bottom: none;
+  }
+
+  .two-sides-tab-idle {
+    background-color: transparent;
+    color: #4f5f75;
+    border: 2px solid transparent;
+    border-bottom: none;
+
+    &:hover {
+      color: #14213d;
+    }
+  }
+
+  .two-sides-table {
+    background-color: #ffffff;
+    border: 2px solid #14213d;
+  }
+
+  .two-sides-row {
+    border-bottom: 1px solid #cbd5e1;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+}

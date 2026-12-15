@@ -1,0 +1,20 @@
+.booking-header {
+  background-color: #f4f8fb;
+  border-bottom: 2px solid #14213d;
+
+  .booking-header-inner {
+    max-width: 1224px;
+    margin: 0 auto;
+  }
+
+  .booking-header-divider {
+    width: 1px;
+    height: 20px;
+    background-color: #cbd5e1;
+  }
+
+  .booking-header-mobile-menu {
+    background-color: #f4f8fb;
+    border-top: 2px solid #14213d;
+  }
+}

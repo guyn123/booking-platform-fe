@@ -1,0 +1,48 @@
+.comparison-split {
+  border-bottom: 2px solid #14213d;
+
+  .comparison-pane-left {
+    background-color: #ffffff;
+    border-bottom: 2px solid #14213d;
+
+    @media (min-width: 1024px) {
+      border-bottom: none;
+      border-right: 2px solid #14213d;
+    }
+  }
+
+  .comparison-pane-right {
+    background-color: #a8e6d1;
+    background-image:
+      linear-gradient(to right, #8abfb3 1px, transparent 1px),
+      linear-gradient(to bottom, #8abfb3 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+
+  .comparison-eyebrow-line {
+    display: inline-block;
+    width: 36px;
+    height: 2px;
+    background-color: #2446d8;
+    flex-shrink: 0;
+  }
+
+  .comparison-pain-list {
+    border-top: 1px solid #e2e8f0;
+  }
+
+  .comparison-pain-item {
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .comparison-pain-badge {
+    background-color: #ffe5da;
+    color: #ff6b35;
+  }
+
+  .comparison-status-toast {
+    background-color: #ffffff;
+    border: 2px solid #14213d;
+    box-shadow: 4px 4px 0 #14213d;
+  }
+}

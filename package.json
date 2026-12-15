@@ -1,0 +1,83 @@
+{
+  "name": "nextjs-core",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "bootstrap": "yarn --fronzen-lockfile",
+    "dev": "next dev --turbopack",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "lint:fix": "next lint --fix .",
+    "prettier": "prettier --check .",
+    "prettier:fix": "prettier --write .",
+    "check-types": "tsc --pretty --noEmit",
+    "icon:generate": "figma-export use-config scripts/generate-icon/.figmaexportrc.components.js && eslint --fix ./src/components/icons",
+    "icon:previewer:generate": "node scripts/generate-icon/generate-gallery.js && eslint --fix ./src/app/icon-gallery/page.tsx",
+    "figma:get-page-names": "curl -s -H \"X-Figma-Token: $FIGMA_TOKEN\" \"https://api.figma.com/v1/files/Zh6lypTCifKCUkBO9Y6YUT\" | jq '.document.children[].name'",
+    "style:generate": "figma-export use-config scripts/generate-styles/.figmaexportrc.styles.js",
+    "i18n:check": "i18n-check --source vi --locales src/i18n -f i18next",
+    "api:generate": "node scripts/api/index.js",
+    "route:generate": "node scripts/route/generate.js",
+    "prepare": "husky install"
+  },
+  "dependencies": {
+    "@ant-design/nextjs-registry": "^1.0.2",
+    "@ant-design/v5-patch-for-react-19": "^1.0.3",
+    "@casl/ability": "^6.7.3",
+    "@casl/react": "^5.0.0",
+    "@hookform/resolvers": "^5.1.1",
+    "@tanstack/react-query": "^5.81.2",
+    "antd": "^5.26.1",
+    "axios": "^1.10.0",
+    "clsx": "^2.1.1",
+    "dayjs": "^1.11.13",
+    "firebase": "^11.9.1",
+    "i18next": "^25.2.1",
+    "next": "15.3.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-error-boundary": "^6.0.0",
+    "react-hook-form": "^7.58.1",
+    "react-i18next": "^15.5.3",
+    "typescript-cookie": "^1.0.6",
+    "yup": "^1.6.1",
+    "zustand": "^5.0.5"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3",
+    "@eslint/js": "^9.29.0",
+    "@figma-export/cli": "^6.2.2",
+    "@figma-export/output-components-as-svgr": "^6.2.2",
+    "@figma-export/output-styles-as-sass": "^6.2.2",
+    "@figma-export/utils": "^6.1.0",
+    "@lingual/i18n-check": "^0.8.4",
+    "@svgr/plugin-jsx": "^8.1.0",
+    "@svgr/plugin-svgo": "^8.1.0",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "cross-env": "^7.0.3",
+    "eslint": "^9.29.0",
+    "eslint-config-next": "15.3.4",
+    "eslint-plugin-import": "^2.31.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.1.2",
+    "prettier": "^3.5.3",
+    "sass": "^1.89.2",
+    "tailwindcss": "^4",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.34.1"
+  },
+  "engines": {
+    "node": ">=22.16.0"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx}": [
+      "next lint --fix --file",
+      "prettier --write"
+    ],
+    "*.{css,scss}": "prettier --write"
+  }
+}
