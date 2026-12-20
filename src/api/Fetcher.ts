@@ -1,308 +1,257 @@
-import axios, { AxiosError, AxiosRequestConfig, AxiosResponse } from 'axios';
-import { Modal, notification } from 'antd';
-import Config from '../config';
+import axios, {
+  AxiosError,
+  AxiosHeaders,
+  AxiosRequestConfig,
+  InternalAxiosRequestConfig,
+} from 'axios';
+import Config from '@/config';
 import { useTokenStore } from '@/stores/tokenStore';
-import { getPerformance, trace } from 'firebase/performance';
+import { ApiResponse, AuthSessionResponse } from '@/types/common';
 
-export interface IDataError {
-  errorCode: string;
-  errorMessage?: string;
-}
+export class ApiError extends Error {
+  readonly code: string;
 
-export interface IMetadata {
-  time?: string;
-  totalPages: number;
-  totalItems: number;
-  currentPage: number;
-  pageSize?: number;
-}
+  readonly status: number;
 
-export interface IDataWithMeta<T> {
-  meta: IMetadata;
-  data: T;
-}
+  readonly fieldErrors?: Record<string, string>;
 
-export interface IResponseDTO<T, WithMetadata extends boolean> {
-  success: boolean;
-  errorCode: string;
-  message?: string;
-  meta: WithMetadata extends true ? IMetadata : undefined;
-  data?: T;
-}
-
-interface IFetcherOptions {
-  token?: string;
-  withToken?: boolean;
-  displayError?: boolean;
-}
-
-export interface IRefreshToken {
-  accessToken: string;
-  refreshToken: string;
-}
-
-function logout(): void {
-  try {
-    useTokenStore.getState().logoutUser();
-    window.location.assign(Config.PATHNAME.LOGIN);
-  } catch {
-    window.alert('Trình duyệt bị lỗi. Xóa Cookie trình duyệt và thử lại');
+  constructor(
+    message: string,
+    code = 'UNKNOWN_ERROR',
+    status = 0,
+    fieldErrors?: Record<string, string>,
+  ) {
+    super(message);
+    this.name = 'ApiError';
+    this.code = code;
+    this.status = status;
+    this.fieldErrors = fieldErrors;
   }
 }
 
-function confirmLogout(
-  title: string,
-  content: string,
-  isRequiredLogOut: boolean,
-): void {
-  Modal.destroyAll();
-  if (!isRequiredLogOut) {
-    Modal.confirm({
-      title,
-      content,
-      onOk: logout,
-    });
-  } else {
-    Modal.confirm({
-      title,
-      content,
-      onOk: logout,
-      onCancel: logout,
-    });
-  }
+export interface FetcherOptions {
+  withAuth?: boolean;
+  skipAuthRefresh?: boolean;
 }
 
-function displayError(dataError: IDataError): void {
-  notification.error({
-    message: 'Something is wrong. Please try again',
-    description: dataError.errorMessage ?? 'Somethings Wrong',
-    duration: 3,
-  });
+interface RetryableRequestConfig extends InternalAxiosRequestConfig {
+  hasRetried?: boolean;
+  withAuth?: boolean;
+  skipAuthRefresh?: boolean;
 }
 
-function handleRefreshToken() {
-  return new Promise<void>((resolve, reject) => {
-    fetcher<IRefreshToken>(
-      {
-        url: '/auth/refresh-token',
-        method: 'post',
-        data: { refreshToken: useTokenStore.getState().refreshToken },
-      },
-      { displayError: false },
-    )
-      .then(res => {
-        useTokenStore.getState().loginUser(res);
-        resolve();
-      })
-      .catch(() => {
-        reject();
-      });
-  });
-}
+const AUTH_NO_REFRESH_PATHS = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/refresh',
+  '/auth/logout',
+  '/auth/forgot-password',
+  '/auth/reset-password',
+  '/auth/verify-email',
+];
 
-function getAuthorization(defaultOptions: IFetcherOptions) {
-  if (defaultOptions.token) {
-    return `Bearer ${defaultOptions.token}`;
+const isNoRefreshEndpoint = (url?: string): boolean => {
+  if (!url) return false;
+  return AUTH_NO_REFRESH_PATHS.some(path => url.includes(path));
+};
+
+const extractFieldErrors = (data: unknown): Record<string, string> | undefined => {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    return undefined;
   }
-
-  if (defaultOptions.withToken) {
-    const accessToken = useTokenStore.getState().accessToken;
-    if (accessToken) {
-      return `Bearer ${accessToken}`;
-    }
+  const entries = Object.entries(data as Record<string, unknown>).filter(
+    ([, value]) => typeof value === 'string',
+  );
+  if (entries.length === 0) {
+    return undefined;
   }
+  return Object.fromEntries(entries) as Record<string, string>;
+};
 
-  return undefined;
-}
-
-function createApiClient(config: AxiosRequestConfig, options: IFetcherOptions) {
-  const defaultOptions: IFetcherOptions = {
-    withToken: Config.NETWORK_CONFIG.USE_TOKEN,
-    displayError: Config.NETWORK_CONFIG.DISPLAY_ERROR,
-    ...options,
-  };
-
-  const apiClient = axios.create({
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': getAuthorization(defaultOptions),
-    },
-    baseURL: Config.NETWORK_CONFIG.API_BASE_URL,
-    timeout: Config.NETWORK_CONFIG.TIMEOUT,
-  });
-
-  return { apiClient, defaultOptions };
-}
-
-function returnResponseData<T, WithMetadata extends boolean>(
-  defaultOptions: IFetcherOptions,
-  response: AxiosResponse<IResponseDTO<T, WithMetadata>, IDataError>,
-  withMetadata: WithMetadata,
-  resolve: (
-    value:
-      | (WithMetadata extends true ? IDataWithMeta<T> : T)
-      | PromiseLike<WithMetadata extends true ? IDataWithMeta<T> : T>,
-  ) => void,
-  reject: (reason?: IDataError) => void,
-) {
-  if (response.data?.success) {
-    const data = response.data.data;
-    if (data) {
-      if (withMetadata) {
-        // @ts-ignore Typescript hasnt supported condition variables with generictype yet
-        resolve({ data: data, meta: response.data.meta });
-      } else {
-        // @ts-ignore Typescript hasnt supported condition variables with generictype yet
-        resolve(data);
-      }
-      return true;
-    }
-    const dataEmpty: IDataError = {
-      errorCode: 'ERROR???',
-      errorMessage: 'Data is empty',
-    };
-    if (defaultOptions.displayError) {
-      displayError(dataEmpty);
-    }
-    reject(dataEmpty);
-    return true;
+const toApiError = (error: unknown): ApiError => {
+  if (error instanceof ApiError) {
+    return error;
   }
-  return false;
-}
-
-async function processOtherCase<T, E, WithMetadata extends boolean>(
-  config: AxiosRequestConfig,
-  options: IFetcherOptions,
-  defaultOptions: IFetcherOptions,
-  response: AxiosResponse<IResponseDTO<T, WithMetadata>, IDataError>,
-  resolve: (value: E) => void,
-  reject: (reason?: IDataError) => void,
-  retryFetcher: (
-    config: AxiosRequestConfig,
-    options: IFetcherOptions,
-  ) => Promise<E>,
-) {
-  const dataError: IDataError = {
-    errorCode: response.data.errorCode,
-    errorMessage: response.data.message,
-  };
-  if (dataError?.errorCode === 'AUTH000221') {
-    try {
-      await handleRefreshToken();
-      const data = await retryFetcher(config, options);
-      resolve(data);
-    } catch {
-      confirmLogout(
-        'Phiên đăng nhập hết hạn',
-        'Vui lòng đăng nhập lại!',
-        false,
-      );
-      reject(dataError);
-    }
-    return;
-  }
-  if (dataError?.errorCode === 'AUTH000220') {
-    confirmLogout('Phiên đăng nhập hết hạn', 'Vui lòng đăng nhập lại!', true);
-    reject(dataError);
-    return;
-  }
-  if (dataError?.errorCode === 'JWT000201') {
-    confirmLogout(
-      'Bạn chưa đăng nhập',
-      'Vui lòng đăng nhập để sử dụng chức năng này!',
-      false,
-    );
-    reject(dataError);
-    return;
-  }
-  if (defaultOptions.displayError) {
-    displayError(dataError);
-  }
-  reject(dataError);
-}
-
-function returnErrorData(
-  defaultOptions: IFetcherOptions,
-  error: Error | AxiosError,
-  reject: (reason?: any) => void,
-) {
   if (axios.isAxiosError(error)) {
-    // Axios error
-    const somethingsWrong: IDataError = {
-      errorCode: 'ERROR???',
-      errorMessage: 'Something is wrong',
-    };
+    const axiosError = error as AxiosError<ApiResponse<unknown>>;
+    const status = axiosError.response?.status ?? 0;
+    const payload = axiosError.response?.data;
 
-    let dataError: IDataError = somethingsWrong;
-    if (error?.response?.data) {
-      dataError = {
-        errorCode: error?.response?.data.errorCode,
-        errorMessage: error?.response?.data.message,
-      };
+    if (payload && typeof payload === 'object') {
+      const message =
+        typeof payload.message === 'string' && payload.message.trim().length > 0
+          ? payload.message
+          : 'Không thể xử lý yêu cầu. Vui lòng thử lại.';
+      const code =
+        typeof payload.code === 'string' ? payload.code : 'REQUEST_FAILED';
+      const fieldErrors =
+        code === 'VALIDATION_ERROR'
+          ? extractFieldErrors(payload.data)
+          : undefined;
+      return new ApiError(message, code, status, fieldErrors);
     }
 
-    if (dataError?.errorCode === 'AUTH3001.NotAuthenticated') {
-      logout();
-    } else if (defaultOptions.displayError) {
-      displayError(dataError);
+    if (axiosError.code === 'ECONNABORTED') {
+      return new ApiError(
+        'Kết nối tới máy chủ quá thời gian chờ. Vui lòng thử lại.',
+        'TIMEOUT',
+        status,
+      );
     }
 
-    return reject(dataError);
+    return new ApiError(
+      'Không thể kết nối tới máy chủ. Vui lòng kiểm tra Backend trên localhost.',
+      'NETWORK_ERROR',
+      status,
+    );
   }
 
-  // Native error
-  notification.error({
-    message: 'Something is wrong. Please try again',
-    description: error.message || String(error),
-  });
+  return new ApiError(
+    error instanceof Error ? error.message : 'Đã xảy ra lỗi không xác định.',
+    'UNKNOWN_ERROR',
+    0,
+  );
+};
 
-  return reject({
-    errorCode: 'NATIVE_ERROR',
-    errorMessage: 'Somethings is wrong',
-  });
-}
+const clearSessionAndRedirectToLogin = (): void => {
+  useTokenStore.getState().logoutUser();
+  if (typeof window === 'undefined') {
+    return;
+  }
+  const currentPath = window.location.pathname;
+  if (
+    currentPath !== Config.PATHNAME.LOGIN &&
+    currentPath !== Config.PATHNAME.REGISTER
+  ) {
+    window.location.assign(Config.PATHNAME.LOGIN);
+  }
+};
 
-export async function fetcher<T, WithMetadata extends boolean = false>(
-  config: AxiosRequestConfig,
-  options: IFetcherOptions = {},
-  withMetadata: WithMetadata = false as WithMetadata,
-): Promise<WithMetadata extends true ? IDataWithMeta<T> : T> {
-  const { apiClient, defaultOptions } = createApiClient(config, options);
-  const performance = getPerformance();
+const refreshClient = axios.create({
+  baseURL: Config.NETWORK_CONFIG.API_BASE_URL,
+  timeout: Config.NETWORK_CONFIG.TIMEOUT,
+  withCredentials: true,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
 
-  const traceName = `http_${config.method || 'get'}_${config.url}`;
-  const perfTrace = trace(performance, traceName);
-  perfTrace.start();
+let inFlightRefreshPromise: Promise<AuthSessionResponse> | null = null;
 
-  return new Promise((resolve, reject) => {
-    apiClient
-      .request<T, AxiosResponse<IResponseDTO<T, WithMetadata>>>(config)
-      .then(async response => {
-        perfTrace.putMetric('http_response_code', response.status);
-        perfTrace.stop();
-        const responseData = returnResponseData(
-          defaultOptions,
-          response,
-          withMetadata,
-          resolve,
-          reject,
+const refreshSessionOnce = async (): Promise<AuthSessionResponse> => {
+  if (inFlightRefreshPromise) {
+    return inFlightRefreshPromise;
+  }
+
+  const refreshToken = useTokenStore.getState().refreshToken;
+  if (!refreshToken) {
+    throw new ApiError('Phiên đăng nhập đã hết hạn.', 'REFRESH_TOKEN_MISSING', 401);
+  }
+
+  inFlightRefreshPromise = refreshClient
+    .post<ApiResponse<AuthSessionResponse>>('/auth/refresh', { refreshToken })
+    .then(response => {
+      const payload = response.data;
+      if (!payload?.success || !payload.data?.accessToken) {
+        throw new ApiError(
+          payload?.message || 'Không thể làm mới phiên đăng nhập.',
+          payload?.code || 'REFRESH_FAILED',
+          response.status,
         );
-        if (!responseData) {
-          await processOtherCase(
-            config,
-            options,
-            defaultOptions,
-            response,
-            resolve,
-            reject,
-            fetcher,
-          );
-        }
-      })
-      .catch((error: Error | AxiosError) => {
-        perfTrace.putAttribute('error', 'true');
-        perfTrace.stop();
-        returnErrorData(defaultOptions, error, reject);
-      });
-  });
+      }
+      useTokenStore.getState().setSession(payload.data);
+      return payload.data;
+    })
+    .finally(() => {
+      inFlightRefreshPromise = null;
+    });
+
+  return inFlightRefreshPromise;
+};
+
+export const apiClient = axios.create({
+  baseURL: Config.NETWORK_CONFIG.API_BASE_URL,
+  timeout: Config.NETWORK_CONFIG.TIMEOUT,
+  withCredentials: true,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+apiClient.interceptors.request.use(config => {
+  const retryableConfig = config as RetryableRequestConfig;
+  if (retryableConfig.withAuth === false) {
+    return config;
+  }
+
+  const accessToken = useTokenStore.getState().accessToken;
+  if (accessToken) {
+    const headers = AxiosHeaders.from(config.headers);
+    headers.set('Authorization', `Bearer ${accessToken}`);
+    config.headers = headers;
+  }
+
+  return config;
+});
+
+apiClient.interceptors.response.use(
+  response => response,
+  async (error: AxiosError<ApiResponse<unknown>>) => {
+    const originalConfig = error.config as RetryableRequestConfig | undefined;
+    const status = error.response?.status;
+
+    const shouldAttemptRefresh =
+      status === 401 &&
+      Boolean(originalConfig) &&
+      !originalConfig?.hasRetried &&
+      originalConfig?.withAuth !== false &&
+      !originalConfig?.skipAuthRefresh &&
+      !isNoRefreshEndpoint(originalConfig?.url);
+
+    if (!shouldAttemptRefresh || !originalConfig) {
+      return Promise.reject(toApiError(error));
+    }
+
+    originalConfig.hasRetried = true;
+
+    try {
+      const refreshed = await refreshSessionOnce();
+      const headers = AxiosHeaders.from(originalConfig.headers);
+      headers.set('Authorization', `Bearer ${refreshed.accessToken}`);
+      originalConfig.headers = headers;
+      return apiClient.request(originalConfig);
+    } catch (refreshError) {
+      clearSessionAndRedirectToLogin();
+      return Promise.reject(toApiError(refreshError));
+    }
+  },
+);
+
+export async function fetcher<T>(
+  config: AxiosRequestConfig,
+  options: FetcherOptions = {},
+): Promise<T> {
+  const requestConfig: AxiosRequestConfig & {
+    withAuth?: boolean;
+    skipAuthRefresh?: boolean;
+  } = {
+    ...config,
+    withAuth: options.withAuth ?? true,
+    skipAuthRefresh: options.skipAuthRefresh ?? false,
+  };
+
+  try {
+    const response = await apiClient.request<ApiResponse<T>>(requestConfig);
+    const payload = response.data;
+    if (!payload?.success) {
+      throw new ApiError(
+        payload?.message || 'Yêu cầu thất bại.',
+        payload?.code || 'REQUEST_FAILED',
+        response.status,
+      );
+    }
+    return payload.data as T;
+  } catch (error) {
+    throw toApiError(error);
+  }
 }

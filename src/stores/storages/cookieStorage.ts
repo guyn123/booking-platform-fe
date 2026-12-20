@@ -6,10 +6,14 @@ const cookieStorage: StateStorage = {
     return getCookie(name) ?? null;
   },
   setItem: (name: string, value: string) => {
-    setCookie(name, value, { expires: 7 });
+    setCookie(name, value, {
+      expires: 7,
+      path: '/',
+      sameSite: 'lax',
+    });
   },
   removeItem: (name: string) => {
-    removeCookie(name);
+    removeCookie(name, { path: '/' });
   },
 };
 

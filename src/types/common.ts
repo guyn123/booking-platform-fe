@@ -1,55 +1,37 @@
 export enum EAccountRole {
-  USER = 0,
-  ADMIN = 1,
+  SUPER_ADMIN = 'SUPER_ADMIN',
+  OWNER = 'OWNER',
+  STAFF = 'STAFF',
+  CUSTOMER = 'CUSTOMER',
 }
 
-export enum EUserState {
-  INACTIVE,
-  ACTIVE,
-  DELETED,
+export type UserStatus = 'ACTIVE' | 'LOCKED';
+
+export interface UserProfile {
+  id: string;
+  tenantId: string | null;
+  email: string;
+  fullName: string;
+  phone: string | null;
+  role: EAccountRole;
+  status: UserStatus;
+  emailVerifiedAt: string | null;
+  lastLoginAt: string | null;
+  avatar?: string | null;
 }
 
-export interface IUserLogin {
-  _id?: string;
-  fullName?: string;
-  state?: EUserState;
-  email?: string;
-  dateOfBirth?: string;
-  positionId?: number;
-  avatar?: string;
-  personId?: number;
-  address?: string;
-  phoneNumber?: string;
-  role?: {
-    id?: EAccountRole;
-    roleName?: string;
-  };
-  phoneNumberRelative?: string;
-  baseSalary?: number;
-  manageSalary?: number;
-  gender?: string;
+export interface AuthSessionResponse {
+  tokenType: string;
+  accessToken: string;
+  expiresInMs: number;
+  refreshToken: string;
+  user: UserProfile;
 }
 
-export interface IProfile {
-  _id?: string;
-  username?: string;
-  email?: string;
-  firstName?: string;
-  lastName?: string;
-  bio?: string;
-  phone?: string;
-  location?: string;
-  website?: string;
-  facebook?: string;
-  twitter?: string;
-  avatar?: string;
-  newEmail?: string;
-}
-
-export interface IAccountInfo {
-  user?: IUserLogin;
-  accessToken?: string;
-  refreshToken?: string;
-  isConfirmed?: boolean;
-  dataProfile?: IProfile;
+export interface ApiResponse<T> {
+  success: boolean;
+  code: string;
+  message: string;
+  data?: T;
+  timestamp: string;
 }

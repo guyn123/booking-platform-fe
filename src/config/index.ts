@@ -1,8 +1,18 @@
 // NETWORK
+const rawApiHost = (
+  process.env.NEXT_PUBLIC_API_URL ||
+  process.env.NEXT_PUBLIC_APP_URL ||
+  'http://localhost:8080'
+).replace(/\/+$/, '');
+
+const API_BASE_URL = rawApiHost.endsWith('/api/v1')
+  ? rawApiHost
+  : `${rawApiHost}/api/v1`;
+
 const NETWORK_CONFIG = {
-  HOST: process.env.NEXT_PUBLIC_APP_URL,
-  API_BASE_URL: process.env.NEXT_PUBLIC_APP_URL + '/api/v1',
-  BASE_URL: process.env.NEXT_PUBLIC_WEB_URL,
+  HOST: rawApiHost,
+  API_BASE_URL,
+  BASE_URL: process.env.NEXT_PUBLIC_WEB_URL || 'http://localhost:3000',
   TIMEOUT: 30000,
   RETRY: false,
   DISPLAY_ERROR: process.env.NEXT_PUBLIC_DISPLAY_ERROR === 'true',
@@ -14,6 +24,11 @@ const NETWORK_CONFIG = {
 const PATHNAME = {
   HOME: '/',
   LOGIN: '/login',
+  REGISTER: '/register',
+  DASHBOARD: '/dashboard',
+  MY_BOOKINGS: '/lich-cua-toi',
+  ADMIN: '/admin',
+  PERMISSION_DENIED: '/permission-denied',
 };
 
 // LAYOUT
@@ -52,7 +67,7 @@ const FIREBASE = {
   measurementId: 'G-ZDEHHJF4SZ',
 };
 
-export default {
+const config = {
   NETWORK_CONFIG,
   PATHNAME,
   LAYOUT_CONFIG,
@@ -60,3 +75,5 @@ export default {
   FIREBASE,
   FIREBASE_DEV,
 };
+
+export default config;
