@@ -49,16 +49,19 @@ export function VenueDashboard() {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const isOwner = user?.role === EAccountRole.OWNER;
+  const userId = user?.id;
+  const userTenantId = user?.tenantId;
+  const userRole = user?.role;
+  const isOwner = userRole === EAccountRole.OWNER;
 
   const loadWorkspace = useCallback(async () => {
-    if (!user) {
+    if (!userId) {
       return;
     }
     setIsLoading(true);
     setLoadError(null);
     try {
-      if (!user.tenantId) {
+      if (!userTenantId) {
         setTenant(null);
         setVenues([]);
         return;
@@ -67,14 +70,14 @@ export function VenueDashboard() {
       const fetchedTenant = await tenantApi.getMyTenant();
       setTenant(fetchedTenant);
 
-      if (user.role === EAccountRole.OWNER) {
+      if (userRole === EAccountRole.OWNER) {
         const fetchedVenues = await venueApi.listMyVenues();
         setVenues(fetchedVenues);
-        setSelectedVenueId(prev =>
-          prev && fetchedVenues.some(v => v.id === prev)
-            ? prev
-            : (fetchedVenues[0]?.id ?? null),
-        );
+        const firstVenue = fetchedVenues[0] ?? null;
+        setSelectedVenueId(firstVenue?.id ?? null);
+        if (firstVenue) {
+          setHoursRows(openingHoursToRows(firstVenue.openingHours));
+        }
       }
     } catch (error) {
       if (error instanceof ApiError && error.code === 'TENANT_NOT_FOUND') {
@@ -90,7 +93,7 @@ export function VenueDashboard() {
     } finally {
       setIsLoading(false);
     }
-  }, [user]);
+  }, [userId, userRole, userTenantId]);
 
   useEffect(() => {
     loadWorkspace();
@@ -99,15 +102,15 @@ export function VenueDashboard() {
   const selectedVenue =
     venues.find(venue => venue.id === selectedVenueId) ?? null;
 
-  useEffect(() => {
-    if (selectedVenue) {
-      setHoursRows(openingHoursToRows(selectedVenue.openingHours));
-      setHoursError(null);
-      setHoursSuccess(null);
-      setVenueSaveSuccess(null);
-      setConfirmDeleteId(null);
-    }
-  }, [selectedVenue]);
+  const handleSelectVenue = (venue: VenueResponse) => {
+    setIsCreatingVenue(false);
+    setSelectedVenueId(venue.id);
+    setHoursRows(openingHoursToRows(venue.openingHours));
+    setHoursError(null);
+    setHoursSuccess(null);
+    setVenueSaveSuccess(null);
+    setConfirmDeleteId(null);
+  };
 
   const handleUpdateVenue = async (values: VenueFormValues) => {
     if (!selectedVenue) {
@@ -191,6 +194,7 @@ export function VenueDashboard() {
 
     setVenues(prev => [...prev, created]);
     setSelectedVenueId(created.id);
+    setHoursRows(openingHoursToRows(created.openingHours));
     setIsCreatingVenue(false);
     setActiveTab('info');
     setNewVenueHours(buildDefaultScheduleRows());
@@ -203,7 +207,11 @@ export function VenueDashboard() {
       await venueApi.deleteVenue(venueId);
       const remaining = venues.filter(v => v.id !== venueId);
       setVenues(remaining);
-      setSelectedVenueId(remaining[0]?.id ?? null);
+      const nextVenue = remaining[0] ?? null;
+      setSelectedVenueId(nextVenue?.id ?? null);
+      if (nextVenue) {
+        setHoursRows(openingHoursToRows(nextVenue.openingHours));
+      }
       setConfirmDeleteId(null);
     } catch (error) {
       setLoadError(
@@ -317,10 +325,7 @@ export function VenueDashboard() {
                 <li key={venue.id}>
                   <button
                     type="button"
-                    onClick={() => {
-                      setIsCreatingVenue(false);
-                      setSelectedVenueId(venue.id);
-                    }}
+                    onClick={() => handleSelectVenue(venue)}
                     className={`w-full text-left border-2 p-3 transition-colors cursor-pointer ${
                       isSelected
                         ? 'border-[#14213D] bg-[#EEF2FF] shadow-[3px_3px_0_#14213D]'

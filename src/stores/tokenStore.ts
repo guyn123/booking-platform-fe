@@ -11,6 +11,8 @@ export interface TokenStoreState {
 }
 
 interface TokenStore extends TokenStoreState {
+  hasHydrated: boolean;
+  setHasHydrated: (hydrated: boolean) => void;
   setSession: (session: AuthSessionResponse) => void;
   syncUser: (user: UserProfile) => void;
   logoutUser: () => void;
@@ -22,6 +24,8 @@ export const useTokenStore = create<TokenStore>()(
       accessToken: undefined,
       refreshToken: undefined,
       role: undefined,
+      hasHydrated: false,
+      setHasHydrated: hydrated => set({ hasHydrated: hydrated }),
       setSession: session => {
         set({
           accessToken: session.accessToken,
@@ -47,6 +51,14 @@ export const useTokenStore = create<TokenStore>()(
     {
       name: 'token-storage',
       storage: createJSONStorage(() => cookieStorage),
+      partialize: state => ({
+        accessToken: state.accessToken,
+        refreshToken: state.refreshToken,
+        role: state.role,
+      }),
+      onRehydrateStorage: () => state => {
+        state?.setHasHydrated(true);
+      },
     },
   ),
 );
