@@ -44,6 +44,16 @@ export const authApi = {
       { withAuth: true },
     ),
 
+  refresh: (refreshToken: string) =>
+    fetcher<AuthSessionResponse>(
+      {
+        url: '/auth/refresh',
+        method: 'POST',
+        data: { refreshToken },
+      },
+      { withAuth: false, skipAuthRefresh: true },
+    ),
+
   logout: (refreshToken: string) =>
     fetcher<null>(
       {

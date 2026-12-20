@@ -61,6 +61,13 @@ export function canRoleAccessPath(
       role === EAccountRole.STAFF
     );
   }
+  if (pathname.startsWith(Config.PATHNAME.ONBOARDING)) {
+    return (
+      role === EAccountRole.SUPER_ADMIN ||
+      role === EAccountRole.OWNER ||
+      role === EAccountRole.CUSTOMER
+    );
+  }
   if (pathname.startsWith(Config.PATHNAME.MY_BOOKINGS)) {
     return true;
   }

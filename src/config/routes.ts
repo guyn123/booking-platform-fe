@@ -16,6 +16,10 @@ export const routeConfig: IRouteConfig[] = [
     roles: [EAccountRole.SUPER_ADMIN, EAccountRole.OWNER, EAccountRole.STAFF],
   },
   {
+    path: '/onboarding',
+    roles: [EAccountRole.SUPER_ADMIN, EAccountRole.OWNER, EAccountRole.CUSTOMER],
+  },
+  {
     path: '/lich-cua-toi',
     roles: [
       EAccountRole.SUPER_ADMIN,
