@@ -25,6 +25,7 @@ const PATHNAME = {
   HOME: '/',
   LOGIN: '/login',
   REGISTER: '/register',
+  ONBOARDING: '/onboarding',
   DASHBOARD: '/dashboard',
   MY_BOOKINGS: '/lich-cua-toi',
   ADMIN: '/admin',
