@@ -1,5 +1,6 @@
 'use client';
 import '@ant-design/v5-patch-for-react-19';
+import type { ErrorInfo } from 'react';
 import { Roboto, Roboto_Mono as RobotoMono } from 'next/font/google';
 import { AntdRegistry } from '@ant-design/nextjs-registry';
 import { ErrorBoundary } from 'react-error-boundary';
@@ -19,7 +20,7 @@ const robotoMono = RobotoMono({
   subsets: ['latin'],
 });
 
-const logError = (error: Error, info: { componentStack?: string | null }) => {
+const logError = (error: unknown, info: ErrorInfo) => {
   // Do something with the error, e.g. log to an external API
   error;
   info;

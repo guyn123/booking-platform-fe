@@ -1,7 +1,7 @@
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Plus_Jakarta_Sans as PlusJakartaSans } from "next/font/google";
 import type { Metadata } from "next";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const plusJakartaSans = PlusJakartaSans({
   variable: "--font-plus-jakarta",
   subsets: ["latin", "vietnamese"],
   weight: ["400", "500", "600", "700", "800"],
