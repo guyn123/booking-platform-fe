@@ -34,11 +34,16 @@ export function useAuthLogout() {
 
 export function AuthSessionBootstrap() {
   const router = useRouter();
+  const hasHydrated = useTokenStore(state => state.hasHydrated);
   const accessToken = useTokenStore(state => state.accessToken);
   const syncUser = useTokenStore(state => state.syncUser);
   const logoutUser = useTokenStore(state => state.logoutUser);
 
   useEffect(() => {
+    if (!hasHydrated) {
+      return;
+    }
+
     let isActive = true;
 
     if (!accessToken) {
@@ -64,7 +69,7 @@ export function AuthSessionBootstrap() {
     return () => {
       isActive = false;
     };
-  }, [accessToken, logoutUser, router, syncUser]);
+  }, [accessToken, hasHydrated, logoutUser, router, syncUser]);
 
   return null;
 }
