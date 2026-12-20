@@ -1,23 +1,14 @@
-"use client";
+'use client';
 
-import { useEffect } from "react";
-import Link from "next/link";
-import BookingBrandMark from "@/components/common/BookingBrandMark";
-import { useTokenStore } from "@/stores/tokenStore";
-import { useUserStore } from "@/stores/userStore";
+import Link from 'next/link';
+import BookingBrandMark from '@/components/common/BookingBrandMark';
+import { useAuthLogout } from '@/features/auth/components/AuthSessionBootstrap';
+import { ROLE_LABELS } from '@/features/auth/utils/roleRouting';
+import { useUserStore } from '@/stores/userStore';
 
 export default function DashboardPage() {
-  const { user } = useUserStore();
-  const { logoutUser } = useTokenStore();
-
-  useEffect(() => {
-    if (
-      user?.email === "tina@tinasoft.com.vn" ||
-      user?.fullName === "Tinasoft"
-    ) {
-      logoutUser();
-    }
-  }, [user, logoutUser]);
+  const user = useUserStore(state => state.user);
+  const { handleLogout, isLoggingOut } = useAuthLogout();
 
   return (
     <div className="min-h-[calc(100vh-140px)] bg-[#F4F7FA] px-5 sm:px-6 py-10">
@@ -30,8 +21,8 @@ export default function DashboardPage() {
             </h1>
             <p className="mt-1 text-[14px] text-[#4F5F75]">
               {user
-                ? `Đang đăng nhập với ${user.email || user.fullName}`
-                : "Chưa có phiên đăng nhập đang hoạt động."}
+                ? `Đang đăng nhập với ${user.fullName} (${user.email}) — ${ROLE_LABELS[user.role]}`
+                : 'Đang xác thực phiên đăng nhập...'}
             </p>
           </div>
 
@@ -42,22 +33,14 @@ export default function DashboardPage() {
             >
               Về trang chủ
             </Link>
-            {user ? (
-              <button
-                type="button"
-                onClick={logoutUser}
-                className="inline-flex h-[44px] items-center justify-center bg-[#14213D] px-5 text-[14px] font-semibold text-white cursor-pointer"
-              >
-                Đăng xuất
-              </button>
-            ) : (
-              <Link
-                href="/login"
-                className="inline-flex h-[44px] items-center justify-center bg-[#2446D8] border-2 border-[#14213D] px-5 text-[14px] font-semibold text-white"
-              >
-                Đăng nhập
-              </Link>
-            )}
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={isLoggingOut}
+              className="inline-flex h-[44px] items-center justify-center bg-[#14213D] px-5 text-[14px] font-semibold text-white cursor-pointer disabled:opacity-60"
+            >
+              {isLoggingOut ? 'Đang đăng xuất...' : 'Đăng xuất'}
+            </button>
           </div>
         </div>
       </div>

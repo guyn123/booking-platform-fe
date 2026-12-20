@@ -1,4 +1,4 @@
-import { EAccountRole, IAccountInfo } from '@/types/common';
+import { AuthSessionResponse, EAccountRole, UserProfile } from '@/types/common';
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import cookieStorage from './storages/cookieStorage';
@@ -11,20 +11,28 @@ export interface TokenStoreState {
 }
 
 interface TokenStore extends TokenStoreState {
-  loginUser: (account: IAccountInfo) => void;
+  setSession: (session: AuthSessionResponse) => void;
+  syncUser: (user: UserProfile) => void;
   logoutUser: () => void;
 }
 
 export const useTokenStore = create<TokenStore>()(
   persist(
     set => ({
-      loginUser: account => {
+      accessToken: undefined,
+      refreshToken: undefined,
+      role: undefined,
+      setSession: session => {
         set({
-          accessToken: account.accessToken,
-          refreshToken: account.refreshToken,
-          role: account.user?.role?.id,
+          accessToken: session.accessToken,
+          refreshToken: session.refreshToken,
+          role: session.user.role,
         });
-        useUserStore.getState().updateUser(account);
+        useUserStore.getState().setUser(session.user);
+      },
+      syncUser: user => {
+        set({ role: user.role });
+        useUserStore.getState().setUser(user);
       },
       logoutUser: () => {
         set({
@@ -32,6 +40,7 @@ export const useTokenStore = create<TokenStore>()(
           refreshToken: undefined,
           role: undefined,
         });
+        cookieStorage.removeItem('token-storage');
         useUserStore.getState().clearUser();
       },
     }),

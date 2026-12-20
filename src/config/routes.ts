@@ -8,6 +8,23 @@ export interface IRouteConfig {
 
 export const routeConfig: IRouteConfig[] = [
   {
+    path: '/admin',
+    roles: [EAccountRole.SUPER_ADMIN],
+  },
+  {
+    path: '/dashboard',
+    roles: [EAccountRole.SUPER_ADMIN, EAccountRole.OWNER, EAccountRole.STAFF],
+  },
+  {
+    path: '/lich-cua-toi',
+    roles: [
+      EAccountRole.SUPER_ADMIN,
+      EAccountRole.OWNER,
+      EAccountRole.STAFF,
+      EAccountRole.CUSTOMER,
+    ],
+  },
+  {
     path: '/icon-gallery',
   },
   {
