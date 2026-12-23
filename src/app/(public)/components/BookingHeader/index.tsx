@@ -1,94 +1,125 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import clsx from "clsx";
 import BookingBrandMark from "@/components/common/BookingBrandMark";
 import "./index.scss";
 
 const NAV_LINKS = [
-  { label: "Cách hoạt động", href: "#cach-hoat-dong" },
-  { label: "Tính năng", href: "#tinh-nang" },
-  { label: "Đặt thử", href: "#dat-thu" },
+  { id: "kham-pha", label: "Khám phá cơ sở", href: "#kham-pha" },
+  { id: "dat-thu", label: "Đặt thử ngay", href: "#dat-thu" },
+  { id: "tinh-nang", label: "Cách hoạt động", href: "#tinh-nang" },
+  { id: "doi-tac", label: "Hợp tác mở cơ sở", href: "#doi-tac" },
 ];
 
 export default function BookingHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [activeLink, setActiveLink] = useState<string>("kham-pha");
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 36);
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const showLightHeader = isScrolled || mobileMenuOpen;
 
   return (
-    <header className="booking-header sticky top-0 z-40 w-full">
-      <div className="booking-header-inner flex h-[64px] md:h-[70px] items-center justify-between px-5 sm:px-6">
-        <BookingBrandMark />
+    <header
+      className={clsx(
+        "booking-header fixed top-0 inset-x-0 z-50 w-full",
+        showLightHeader ? "is-scrolled" : "is-transparent",
+      )}
+    >
+      <div className="booking-header-inner flex h-[68px] md:h-[74px] items-center justify-between px-5 sm:px-6">
+        <BookingBrandMark
+          variant="commercial"
+          tone={showLightHeader ? "dark" : "light"}
+        />
 
         <nav
           aria-label="Điều hướng chính"
-          className="hidden md:flex items-center"
+          className="hidden lg:flex items-center gap-7"
         >
-          <ul className="flex items-center gap-7 lg:gap-8">
-            {NAV_LINKS.map((item) => (
-              <li key={item.href}>
-                <a
-                  href={item.href}
-                  className="text-[14px] font-medium text-[#14213D] hover:text-[#2446D8] transition-colors"
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
+          <ul className="flex items-center gap-7">
+            {NAV_LINKS.map((item) => {
+              const isActive = activeLink === item.id;
+              return (
+                <li key={item.id}>
+                  <a
+                    href={item.href}
+                    onClick={() => setActiveLink(item.id)}
+                    className={clsx(
+                      "booking-nav-link text-[14px] font-semibold transition-colors",
+                      isActive && "is-active",
+                      showLightHeader
+                        ? isActive
+                          ? "text-[#0F172A]"
+                          : "text-[#475569] hover:text-[#0F172A]"
+                        : "text-white/95 hover:text-white",
+                    )}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              );
+            })}
           </ul>
-
-          <span className="booking-header-divider mx-6" aria-hidden="true" />
-
-          <div className="flex items-center gap-6">
-            <Link
-              href="/login"
-              className="text-[14px] font-semibold text-[#14213D] hover:text-[#2446D8] transition-colors"
-            >
-              Đăng nhập
-            </Link>
-            <a
-              href="#dat-thu"
-              className="inline-flex h-[44px] items-center justify-center bg-[#14213D] hover:bg-[#1E3159] px-5 text-[14px] font-semibold text-white transition-colors"
-            >
-              Mở trang đặt lịch
-            </a>
-          </div>
         </nav>
+
+        <div className="hidden lg:flex items-center gap-3">
+          <Link
+            href="/login"
+            className={clsx(
+              "inline-flex h-[42px] items-center justify-center rounded-xl px-4 text-[14px] font-semibold transition-colors",
+              showLightHeader
+                ? "text-[#0F172A] hover:bg-[#F1F5F9]"
+                : "text-white hover:bg-white/15",
+            )}
+          >
+            Đăng nhập
+          </Link>
+          <Link
+            href="/register"
+            className="inline-flex h-[42px] items-center justify-center rounded-xl bg-[#EB2F33] hover:bg-[#D12024] px-5 text-[14px] font-bold text-white shadow-sm shadow-[#EB2F33]/25 transition-all hover:-translate-y-[1px]"
+          >
+            Mở trang đặt lịch
+          </Link>
+        </div>
 
         <button
           type="button"
           onClick={() => setMobileMenuOpen((prev) => !prev)}
           aria-expanded={mobileMenuOpen}
           aria-label={mobileMenuOpen ? "Đóng menu" : "Mở menu"}
-          className="md:hidden inline-flex h-10 w-10 items-center justify-center border-2 border-[#14213D] bg-white text-[#14213D]"
+          className={clsx(
+            "lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-colors cursor-pointer",
+            showLightHeader
+              ? "border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-[#F8FAFC]"
+              : "border-white/30 bg-white/15 text-white hover:bg-white/25",
+          )}
         >
           {mobileMenuOpen ? (
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 18 18"
-              fill="none"
-              aria-hidden="true"
-            >
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
               <path
-                d="M4 4L14 14M14 4L4 14"
-                stroke="#14213D"
+                d="M5 5L15 15M15 5L5 15"
+                stroke="currentColor"
                 strokeWidth="2"
-                strokeLinecap="square"
+                strokeLinecap="round"
               />
             </svg>
           ) : (
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 18 18"
-              fill="none"
-              aria-hidden="true"
-            >
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
               <path
-                d="M2.5 4.5H15.5M2.5 9H15.5M2.5 13.5H15.5"
-                stroke="#14213D"
+                d="M3.5 5.5H16.5M3.5 10H16.5M3.5 14.5H16.5"
+                stroke="currentColor"
                 strokeWidth="2"
-                strokeLinecap="square"
+                strokeLinecap="round"
               />
             </svg>
           )}
@@ -96,35 +127,38 @@ export default function BookingHeader() {
       </div>
 
       {mobileMenuOpen && (
-        <div className="booking-header-mobile-menu md:hidden px-5 py-4">
-          <ul className="flex flex-col gap-3 pb-4 border-b border-[#CBD5E1]">
+        <div className="lg:hidden bg-white border-t border-[#E2E8F0] shadow-lg px-5 py-4">
+          <ul className="flex flex-col gap-1 pb-4 border-b border-[#E2E8F0]">
             {NAV_LINKS.map((item) => (
-              <li key={item.href}>
+              <li key={item.id}>
                 <a
                   href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block py-1 text-[15px] font-semibold text-[#14213D] hover:text-[#2446D8]"
+                  onClick={() => {
+                    setActiveLink(item.id);
+                    setMobileMenuOpen(false);
+                  }}
+                  className="block rounded-xl px-3 py-2.5 text-[15px] font-semibold text-[#0F172A] hover:bg-[#EAF6FC] hover:text-[#1E7EB0] transition-colors"
                 >
                   {item.label}
                 </a>
               </li>
             ))}
           </ul>
-          <div className="flex flex-col gap-3 pt-4">
+          <div className="grid grid-cols-2 gap-3 pt-4">
             <Link
               href="/login"
               onClick={() => setMobileMenuOpen(false)}
-              className="inline-flex h-[44px] items-center justify-center border-2 border-[#14213D] bg-white text-[14px] font-semibold text-[#14213D]"
+              className="inline-flex h-[44px] items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-[14px] font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
             >
               Đăng nhập
             </Link>
-            <a
-              href="#dat-thu"
+            <Link
+              href="/register"
               onClick={() => setMobileMenuOpen(false)}
-              className="inline-flex h-[44px] items-center justify-center bg-[#14213D] text-[14px] font-semibold text-white"
+              className="inline-flex h-[44px] items-center justify-center rounded-xl bg-[#EB2F33] hover:bg-[#D12024] text-[14px] font-bold text-white"
             >
               Mở trang đặt lịch
-            </a>
+            </Link>
           </div>
         </div>
       )}

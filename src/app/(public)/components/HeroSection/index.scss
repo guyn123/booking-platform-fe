@@ -1,60 +1,25 @@
-.hero-section {
+.hero-commercial {
   position: relative;
-  background-color: #f4f7fa;
-  background-image: linear-gradient(to bottom, #e9edf1 1px, transparent 1px);
-  background-size: 100% 56px;
-  border-bottom: 2px solid #14213d;
+  background: linear-gradient(128deg, #1b81b9 0%, #329dd2 54%, #57b7e4 100%);
 
-  .hero-section-center-line {
-    display: none;
-
-    @media (min-width: 1024px) {
-      display: block;
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 50%;
-      width: 1px;
-      background-color: #e8ecf7;
-      pointer-events: none;
-    }
+  .hero-commercial-bg {
+    background-image: url("/img/landing/hero-sky-court.svg");
+    background-size: cover;
+    background-position: right center;
   }
 
-  .hero-section-inner {
-    position: relative;
-    z-index: 1;
-    max-width: 1224px;
-    margin: 0 auto;
+  .hero-commercial-scrim {
+    background: linear-gradient(
+      95deg,
+      rgba(18, 102, 149, 0.72) 0%,
+      rgba(34, 134, 188, 0.44) 52%,
+      rgba(50, 157, 210, 0.14) 100%
+    );
   }
 
-  .hero-cta-primary {
-    background-color: #2446d8;
-    border: 2px solid #14213d;
-    color: #ffffff;
-    box-shadow: 4px 4px 0 #14213d;
-    transition:
-      transform 0.15s ease,
-      box-shadow 0.15s ease,
-      background-color 0.15s ease;
-
-    &:hover {
-      background-color: #1d39b8;
-    }
-
-    &:active {
-      transform: translate(2px, 2px);
-      box-shadow: 2px 2px 0 #14213d;
-    }
-  }
-
-  .hero-cta-secondary {
-    background-color: #ffffff;
-    border: 2px solid #14213d;
-    color: #14213d;
-    transition: background-color 0.15s ease;
-
-    &:hover {
-      background-color: #eef2f6;
-    }
+  .hero-search-dock {
+    box-shadow:
+      0 20px 44px -12px rgba(15, 23, 42, 0.14),
+      0 4px 12px -2px rgba(15, 23, 42, 0.06);
   }
 }
