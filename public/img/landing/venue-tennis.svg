@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <defs>
+    <linearGradient id="tnSky" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E86BE" />
+      <stop offset="55%" stop-color="#329DD2" />
+      <stop offset="100%" stop-color="#76CAEF" />
+    </linearGradient>
+    <linearGradient id="tnCourt" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#268FC6" />
+      <stop offset="100%" stop-color="#196FA0" />
+    </linearGradient>
+  </defs>
+
+  <!-- Crisp blue sky -->
+  <rect width="800" height="224" fill="url(#tnSky)" />
+  <g fill="#FFFFFF" opacity="0.85">
+    <circle cx="120" cy="112" r="42" />
+    <circle cx="170" cy="100" r="54" />
+    <circle cx="222" cy="116" r="38" />
+    <circle cx="640" cy="118" r="46" />
+    <circle cx="695" cy="106" r="56" />
+  </g>
+
+  <!-- Modern shade canopy & greenery backdrop -->
+  <g fill="#10B981" opacity="0.32">
+    <circle cx="70" cy="216" r="38" />
+    <circle cx="130" cy="222" r="32" />
+    <circle cx="680" cy="218" r="40" />
+    <circle cx="745" cy="222" r="34" />
+  </g>
+  <polygon points="270,188 530,188 552,208 248,208" fill="#FFFFFF" />
+  <line x1="292" y1="208" x2="292" y2="232" stroke="#FFFFFF" stroke-width="4" />
+  <line x1="508" y1="208" x2="508" y2="232" stroke="#FFFFFF" stroke-width="4" />
+
+  <!-- Outer court surround -->
+  <rect y="224" width="800" height="276" fill="#DCECF6" />
+
+  <!-- Championship blue hardcourt -->
+  <polygon points="148,248 652,248 776,488 24,488" fill="url(#tnCourt)" />
+
+  <!-- Crisp perspective tennis lines -->
+  <g stroke="#FFFFFF" stroke-width="3.5" fill="none">
+    <polygon points="148,248 652,248 776,488 24,488" />
+    <line x1="200" y1="248" x2="108" y2="488" stroke-width="2.5" />
+    <line x1="600" y1="248" x2="692" y2="488" stroke-width="2.5" />
+    <line x1="158" y1="360" x2="642" y2="360" stroke-width="2.8" />
+    <line x1="400" y1="298" x2="400" y2="360" stroke-width="2.8" />
+  </g>
+
+  <!-- Championship net -->
+  <g>
+    <line x1="88" y1="274" x2="88" y2="338" stroke="#0F172A" stroke-width="5" stroke-linecap="round" />
+    <line x1="712" y1="274" x2="712" y2="338" stroke="#0F172A" stroke-width="5" stroke-linecap="round" />
+    <rect x="90" y="282" width="620" height="44" fill="#0F172A" fill-opacity="0.16" />
+    <line x1="88" y1="282" x2="712" y2="282" stroke="#FFFFFF" stroke-width="5.5" />
+    <rect x="394" y="282" width="12" height="44" fill="#FFFFFF" />
+    <circle cx="400" cy="304" r="4" fill="#EB2F33" />
+  </g>
+
+  <!-- Crisp tennis ball glow -->
+  <g transform="translate(524, 214)">
+    <circle r="13" fill="#D9F99D" />
+    <path d="M -8 -7 C -2 -2, -2 2, -8 7" stroke="#FFFFFF" stroke-width="2" fill="none" />
+    <path d="M 8 -7 C 2 -2, 2 2, 8 7" stroke="#FFFFFF" stroke-width="2" fill="none" />
+  </g>
+</svg>

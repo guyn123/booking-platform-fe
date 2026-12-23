@@ -86,39 +86,69 @@ export function LoginForm() {
   };
 
   return (
-    <div className="w-full max-w-[440px] bg-white border-2 border-[#14213D] shadow-[8px_8px_0_#14213D] p-6 sm:p-8">
-      <div className="inline-flex items-center gap-2.5 mb-3">
-        <span
-          className="inline-block w-6 h-[2px] bg-[#2446D8]"
-          aria-hidden="true"
-        />
-        <span className="text-[12px] font-bold uppercase tracking-wide text-[#2446D8]">
+    <div className="w-full max-w-[460px] rounded-2xl bg-white border border-[#E2E8F0] shadow-lg shadow-[#0F172A]/[0.05] p-6 sm:p-8">
+      <div className="inline-flex items-center gap-2 rounded-full bg-[#EAF6FC] px-3 py-1 mb-4">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#329DD2]" aria-hidden="true" />
+        <span className="text-[12px] font-bold text-[#1E7EB0]">
           Tài khoản ĐặtChỗ
         </span>
       </div>
 
-      <h1 className="text-[26px] font-extrabold tracking-[-0.02em] text-[#14213D]">
+      <h1 className="text-[26px] font-extrabold tracking-[-0.025em] text-[#0F172A]">
         Đăng nhập
       </h1>
-      <p className="mt-2 text-[14px] text-[#4F5F75]">
+      <p className="mt-1.5 text-[14px] leading-relaxed text-[#475569]">
         Nhập email và mật khẩu để truy cập lịch đặt chỗ hoặc quản lý cơ sở.
       </p>
 
       {justRegistered && (
         <div
           role="status"
-          className="mt-5 border-2 border-[#14213D] bg-[#E8F7EE] px-3.5 py-2.5 text-[13px] font-semibold text-[#0F5132]"
+          className="mt-5 flex items-start gap-2.5 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] px-3.5 py-3 text-[13px] font-semibold text-[#059669]"
         >
-          Đăng ký tài khoản thành công. Vui lòng đăng nhập để tiếp tục.
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            className="mt-0.5 shrink-0"
+            aria-hidden="true"
+          >
+            <circle cx="8" cy="8" r="7" fill="#10B981" />
+            <path
+              d="M5 8.2L7 10.2L11 6"
+              stroke="#FFFFFF"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span>Đăng ký tài khoản thành công. Vui lòng đăng nhập để tiếp tục.</span>
         </div>
       )}
 
       {formError && (
         <div
           role="alert"
-          className="mt-5 border-2 border-[#B42318] bg-[#FEF3F2] px-3.5 py-2.5 text-[13px] font-semibold text-[#B42318]"
+          className="mt-5 flex items-start gap-2.5 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-3 text-[13px] font-semibold text-[#B91C1C]"
         >
-          {formError}
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            className="mt-0.5 shrink-0"
+            aria-hidden="true"
+          >
+            <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.6" />
+            <path
+              d="M8 4.8V8.5M8 11.2H8.01"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+            />
+          </svg>
+          <span>{formError}</span>
         </div>
       )}
 
@@ -126,7 +156,7 @@ export function LoginForm() {
         <div>
           <label
             htmlFor="login-email"
-            className="block text-[13px] font-bold text-[#14213D] mb-1.5"
+            className="block text-[13px] font-semibold text-[#0F172A] mb-1.5"
           >
             Email
           </label>
@@ -138,13 +168,17 @@ export function LoginForm() {
             aria-invalid={Boolean(errors.email)}
             aria-describedby={errors.email ? 'login-email-error' : undefined}
             {...register('email')}
-            className="w-full h-[46px] px-3.5 border-2 border-[#14213D] bg-white text-[14px] text-[#14213D] focus:outline-none focus:border-[#2446D8]"
+            className={`w-full h-[46px] rounded-xl px-3.5 border bg-white text-[14px] text-[#0F172A] placeholder:text-[#94A3B8] transition-all focus:outline-none focus:ring-4 ${
+              errors.email
+                ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
+                : 'border-[#CBD5E1] focus:border-[#329DD2] focus:ring-[#329DD2]/15'
+            }`}
           />
           {errors.email && (
             <p
               id="login-email-error"
               role="alert"
-              className="mt-1.5 text-[12px] font-semibold text-[#B42318]"
+              className="mt-1.5 text-[12px] font-semibold text-[#B91C1C]"
             >
               {errors.email.message}
             </p>
@@ -155,7 +189,7 @@ export function LoginForm() {
           <div className="flex items-center justify-between mb-1.5">
             <label
               htmlFor="login-password"
-              className="block text-[13px] font-bold text-[#14213D]"
+              className="block text-[13px] font-semibold text-[#0F172A]"
             >
               Mật khẩu
             </label>
@@ -163,9 +197,9 @@ export function LoginForm() {
               type="button"
               onClick={() => setShowPassword(prev => !prev)}
               aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-              className="text-[12px] font-semibold text-[#2446D8] hover:underline cursor-pointer"
+              className="text-[12px] font-semibold text-[#1E7EB0] hover:underline cursor-pointer"
             >
-              {showPassword ? 'Ẩn' : 'Hiện'}
+              {showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
             </button>
           </div>
           <input
@@ -178,13 +212,17 @@ export function LoginForm() {
               errors.password ? 'login-password-error' : undefined
             }
             {...register('password')}
-            className="w-full h-[46px] px-3.5 border-2 border-[#14213D] bg-white text-[14px] text-[#14213D] focus:outline-none focus:border-[#2446D8]"
+            className={`w-full h-[46px] rounded-xl px-3.5 border bg-white text-[14px] text-[#0F172A] placeholder:text-[#94A3B8] transition-all focus:outline-none focus:ring-4 ${
+              errors.password
+                ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
+                : 'border-[#CBD5E1] focus:border-[#329DD2] focus:ring-[#329DD2]/15'
+            }`}
           />
           {errors.password && (
             <p
               id="login-password-error"
               role="alert"
-              className="mt-1.5 text-[12px] font-semibold text-[#B42318]"
+              className="mt-1.5 text-[12px] font-semibold text-[#B91C1C]"
             >
               {errors.password.message}
             </p>
@@ -194,19 +232,19 @@ export function LoginForm() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full h-[48px] bg-[#2446D8] hover:bg-[#1D39B8] text-white border-2 border-[#14213D] shadow-[4px_4px_0_#14213D] text-[14px] font-bold transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+          className="mt-1 w-full h-[48px] rounded-xl bg-[#EB2F33] hover:bg-[#D12024] text-white text-[14px] font-bold shadow-md shadow-[#EB2F33]/25 transition-all hover:-translate-y-0.5 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
         >
           {isSubmitting ? 'Đang đăng nhập...' : 'Đăng nhập'}
         </button>
       </form>
 
-      <p className="mt-6 pt-5 border-t border-[#CBD5E1] text-center text-[13px] text-[#4F5F75]">
+      <p className="mt-6 pt-5 border-t border-[#E2E8F0] text-center text-[13.5px] text-[#475569]">
         Chưa có tài khoản?{' '}
         <Link
           href={Config.PATHNAME.REGISTER}
-          className="font-bold text-[#2446D8] hover:underline"
+          className="font-bold text-[#1E7EB0] hover:underline"
         >
-          Đăng ký ngay
+          Đăng ký miễn phí
         </Link>
       </p>
     </div>

@@ -224,13 +224,17 @@ export function VenueDashboard() {
 
   if (isLoading || !user) {
     return (
-      <div className="max-w-[1160px] mx-auto px-5 sm:px-6 py-10 space-y-4">
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-6 py-8 sm:py-10 space-y-5">
         <div
           role="status"
           aria-busy="true"
-          className="h-24 bg-white border-2 border-[#14213D] animate-pulse"
+          aria-label="Đang tải dữ liệu quản lý cơ sở"
+          className="h-24 rounded-2xl bg-white border border-[#E2E8F0] shadow-xs animate-pulse"
         />
-        <div className="h-80 bg-white border-2 border-[#14213D] animate-pulse" />
+        <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-6">
+          <div className="h-72 rounded-2xl bg-white border border-[#E2E8F0] shadow-xs animate-pulse" />
+          <div className="h-96 rounded-2xl bg-white border border-[#E2E8F0] shadow-xs animate-pulse" />
+        </div>
       </div>
     );
   }
@@ -240,16 +244,27 @@ export function VenueDashboard() {
       <div className="max-w-[760px] mx-auto px-5 sm:px-6 py-10">
         <div
           role="alert"
-          className="bg-white border-2 border-[#B42318] shadow-[6px_6px_0_#14213D] p-6"
+          className="rounded-2xl bg-white border border-[#FECACA] shadow-sm p-6 sm:p-8"
         >
-          <h1 className="text-[18px] font-extrabold text-[#B42318]">
+          <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#FEF2F2] text-[#B91C1C]">
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+              <circle cx="11" cy="11" r="8.5" stroke="currentColor" strokeWidth="1.8" />
+              <path
+                d="M11 6.8V11.8M11 15H11.01"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </svg>
+          </div>
+          <h1 className="mt-4 text-[19px] font-extrabold text-[#0F172A]">
             Không thể tải trang quản lý cơ sở
           </h1>
-          <p className="mt-2 text-[14px] text-[#4F5F75]">{loadError}</p>
+          <p className="mt-1.5 text-[14px] text-[#475569]">{loadError}</p>
           <button
             type="button"
             onClick={loadWorkspace}
-            className="mt-4 h-[42px] px-5 bg-[#2446D8] text-white border-2 border-[#14213D] font-bold text-[14px] cursor-pointer"
+            className="mt-5 h-[42px] rounded-xl px-5 bg-[#329DD2] hover:bg-[#1E7EB0] text-white font-bold text-[14px] shadow-xs transition-colors cursor-pointer"
           >
             Thử lại
           </button>
@@ -265,11 +280,14 @@ export function VenueDashboard() {
   if (!isOwner) {
     return (
       <div className="max-w-[960px] mx-auto px-5 sm:px-6 py-10">
-        <div className="bg-white border-2 border-[#14213D] shadow-[6px_6px_0_#14213D] p-6 sm:p-8">
-          <h1 className="text-[24px] font-extrabold text-[#14213D]">
+        <div className="rounded-2xl bg-white border border-[#E2E8F0] shadow-xs p-6 sm:p-8">
+          <span className="inline-flex rounded-full bg-[#EAF6FC] px-3 py-1 text-[12px] font-bold text-[#1E7EB0]">
+            Cổng đối tác ĐặtChỗ
+          </span>
+          <h1 className="mt-3 text-[24px] font-extrabold text-[#0F172A]">
             Bảng quản lý cơ sở
           </h1>
-          <p className="mt-2 text-[14px] text-[#4F5F75]">
+          <p className="mt-2 text-[14px] leading-relaxed text-[#475569]">
             {tenant
               ? `Đang thuộc tổ chức ${tenant.name} (gói ${tenant.planName}). Chỉ tài khoản Chủ cơ sở (OWNER) mới được cấu hình thông tin cơ sở và giờ mở cửa.`
               : 'Tài khoản hiện chưa gắn với tổ chức nào.'}
@@ -280,18 +298,23 @@ export function VenueDashboard() {
   }
 
   return (
-    <div className="max-w-[1160px] mx-auto px-5 sm:px-6 py-8 space-y-6">
-      <section className="bg-white border-2 border-[#14213D] shadow-[6px_6px_0_#14213D] p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+    <div className="max-w-[1200px] mx-auto px-5 sm:px-6 py-8 space-y-6">
+      {/* Partner Summary Header Card */}
+      <section className="rounded-2xl bg-white border border-[#E2E8F0] shadow-xs p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="border-2 border-[#14213D] bg-[#EEF2FF] px-2.5 py-0.5 text-[11px] font-bold uppercase text-[#2446D8]">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF6FC] px-3 py-1 text-[11.5px] font-bold text-[#1E7EB0]">
+              <span
+                className="h-1.5 w-1.5 rounded-full bg-[#329DD2]"
+                aria-hidden="true"
+              />
               Gói {tenant?.planName ?? 'Miễn phí'}
             </span>
-            <span className="text-[12px] font-semibold text-[#4F5F75]">
+            <span className="inline-flex items-center rounded-full bg-[#F1F5F9] px-3 py-1 text-[12px] font-semibold text-[#475569]">
               {venues.length} cơ sở đang quản lý
             </span>
           </div>
-          <h1 className="mt-2 text-[22px] sm:text-[26px] font-extrabold text-[#14213D]">
+          <h1 className="mt-2.5 text-[22px] sm:text-[26px] font-extrabold tracking-[-0.02em] text-[#0F172A]">
             {tenant?.name}
           </h1>
         </div>
@@ -304,20 +327,35 @@ export function VenueDashboard() {
             setNewVenueHoursError(null);
             setVenueSaveSuccess(null);
           }}
-          className="h-[44px] px-5 bg-[#2446D8] hover:bg-[#1D39B8] text-white border-2 border-[#14213D] shadow-[4px_4px_0_#14213D] text-[14px] font-bold cursor-pointer"
+          className="inline-flex h-[44px] items-center justify-center gap-2 rounded-xl bg-[#329DD2] hover:bg-[#1E7EB0] text-white px-5 text-[14px] font-bold shadow-sm shadow-[#329DD2]/25 transition-all hover:-translate-y-0.5 cursor-pointer"
         >
-          + Thêm cơ sở mới
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M8 3.2V12.8M3.2 8H12.8"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+          </svg>
+          <span>Thêm cơ sở mới</span>
         </button>
       </section>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[290px_1fr] gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-6 items-start">
+        {/* Venue List Sidebar */}
         <aside
           aria-label="Danh sách cơ sở"
-          className="bg-white border-2 border-[#14213D] shadow-[6px_6px_0_#14213D] p-4 space-y-2.5"
+          className="rounded-2xl bg-white border border-[#E2E8F0] shadow-xs p-4 space-y-3"
         >
-          <h2 className="text-[13px] font-extrabold uppercase tracking-wide text-[#4F5F75] px-1">
-            Cơ sở của bạn
-          </h2>
+          <div className="flex items-center justify-between px-1">
+            <h2 className="text-[12px] font-bold uppercase tracking-wider text-[#64748B]">
+              Cơ sở của bạn
+            </h2>
+            <span className="text-[12px] font-bold text-[#1E7EB0]">
+              {venues.length}
+            </span>
+          </div>
+
           <ul role="list" className="space-y-2">
             {venues.map(venue => {
               const isSelected = !isCreatingVenue && venue.id === selectedVenue?.id;
@@ -326,30 +364,30 @@ export function VenueDashboard() {
                   <button
                     type="button"
                     onClick={() => handleSelectVenue(venue)}
-                    className={`w-full text-left border-2 p-3 transition-colors cursor-pointer ${
+                    className={`w-full text-left rounded-xl border p-3.5 transition-all cursor-pointer ${
                       isSelected
-                        ? 'border-[#14213D] bg-[#EEF2FF] shadow-[3px_3px_0_#14213D]'
-                        : 'border-[#CBD5E1] bg-white hover:border-[#14213D]'
+                        ? 'border-[#329DD2] bg-[#EAF6FC]/75 shadow-xs'
+                        : 'border-[#E2E8F0] bg-white hover:border-[#329DD2]/50 hover:bg-[#F8FAFC]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-[14px] text-[#14213D] truncate">
+                      <span className="font-bold text-[14px] text-[#0F172A] truncate">
                         {venue.name}
                       </span>
                       <span
-                        className={`shrink-0 text-[11px] font-bold px-2 py-0.5 border border-[#14213D] ${
+                        className={`shrink-0 rounded-full text-[11px] font-bold px-2.5 py-0.5 ${
                           venue.status === 'ACTIVE'
-                            ? 'bg-[#E8F7EE] text-[#0F5132]'
-                            : 'bg-[#F1F5F9] text-[#475569]'
+                            ? 'bg-[#ECFDF5] text-[#059669]'
+                            : 'bg-[#F1F5F9] text-[#64748B]'
                         }`}
                       >
-                        {venue.status === 'ACTIVE' ? 'Mở' : 'Ẩn'}
+                        {venue.status === 'ACTIVE' ? 'Đang mở' : 'Tạm ẩn'}
                       </span>
                     </div>
-                    <p className="mt-1 text-[12px] font-semibold text-[#2446D8] truncate">
+                    <p className="mt-1 text-[12px] font-semibold text-[#1E7EB0] truncate">
                       /{venue.slug}
                     </p>
-                    <p className="mt-0.5 text-[12px] text-[#4F5F75] truncate">
+                    <p className="mt-0.5 text-[12px] text-[#64748B] truncate">
                       {venue.address}, {venue.city}
                     </p>
                   </button>
@@ -359,13 +397,17 @@ export function VenueDashboard() {
           </ul>
         </aside>
 
-        <section className="bg-white border-2 border-[#14213D] shadow-[6px_6px_0_#14213D] p-5 sm:p-7">
+        {/* Main Detail Editor Panel */}
+        <section className="rounded-2xl bg-white border border-[#E2E8F0] shadow-xs p-5 sm:p-7">
           {isCreatingVenue ? (
             <div>
-              <h2 className="text-[20px] font-extrabold text-[#14213D] mb-1">
+              <span className="inline-flex rounded-full bg-[#EAF6FC] px-3 py-1 text-[11.5px] font-bold text-[#1E7EB0]">
+                Cơ sở mới
+              </span>
+              <h2 className="mt-2.5 text-[20px] font-extrabold text-[#0F172A]">
                 Thêm cơ sở mới
               </h2>
-              <p className="text-[13px] text-[#4F5F75] mb-5">
+              <p className="mt-1 text-[13.5px] text-[#475569] mb-6">
                 Cơ sở mới sẽ có đường dẫn đặt lịch công khai riêng theo slug bạn chọn.
               </p>
               <VenueForm
@@ -374,7 +416,7 @@ export function VenueDashboard() {
                 onSubmitValues={handleCreateAdditionalVenue}
                 onCancel={() => setIsCreatingVenue(false)}
               >
-                <div className="pt-4 border-t border-[#CBD5E1]">
+                <div className="pt-5 border-t border-[#E2E8F0]">
                   <OpeningHoursEditor
                     rows={newVenueHours}
                     onChange={rows => {
@@ -388,14 +430,14 @@ export function VenueDashboard() {
             </div>
           ) : selectedVenue ? (
             <div>
-              <div className="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-[#CBD5E1]">
+              <div className="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-[#E2E8F0]">
                 <div>
-                  <h2 className="text-[20px] font-extrabold text-[#14213D]">
+                  <h2 className="text-[20px] sm:text-[22px] font-extrabold text-[#0F172A]">
                     {selectedVenue.name}
                   </h2>
-                  <p className="mt-1 text-[13px] text-[#4F5F75]">
+                  <p className="mt-1 text-[13px] text-[#475569]">
                     Đường dẫn đặt lịch:{' '}
-                    <code className="font-bold text-[#2446D8] bg-[#EEF2FF] px-1.5 py-0.5">
+                    <code className="rounded-lg font-bold text-[#1E7EB0] bg-[#EAF6FC] px-2 py-0.5">
                       /{selectedVenue.slug}
                     </code>
                   </p>
@@ -408,14 +450,14 @@ export function VenueDashboard() {
                         type="button"
                         onClick={() => handleDeleteVenue(selectedVenue.id)}
                         disabled={isDeleting}
-                        className="h-[36px] px-3 bg-[#B42318] text-white border-2 border-[#14213D] text-[12px] font-bold cursor-pointer disabled:opacity-60"
+                        className="h-[36px] rounded-xl px-3.5 bg-[#DC2626] hover:bg-[#B91C1C] text-white text-[12.5px] font-bold transition-colors cursor-pointer disabled:opacity-60"
                       >
                         {isDeleting ? 'Đang xóa...' : 'Xác nhận xóa'}
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(null)}
-                        className="h-[36px] px-3 bg-white text-[#14213D] border-2 border-[#14213D] text-[12px] font-bold cursor-pointer"
+                        className="h-[36px] rounded-xl px-3.5 bg-white text-[#475569] border border-[#E2E8F0] hover:bg-[#F8FAFC] text-[12.5px] font-semibold transition-colors cursor-pointer"
                       >
                         Hủy
                       </button>
@@ -424,7 +466,7 @@ export function VenueDashboard() {
                     <button
                       type="button"
                       onClick={() => setConfirmDeleteId(selectedVenue.id)}
-                      className="h-[36px] px-3 bg-white text-[#B42318] border-2 border-[#B42318] text-[12px] font-bold hover:bg-[#FEF3F2] cursor-pointer"
+                      className="h-[36px] rounded-xl px-3.5 bg-white text-[#B91C1C] border border-[#FECACA] text-[12.5px] font-semibold hover:bg-[#FEF2F2] transition-colors cursor-pointer"
                     >
                       Xóa cơ sở
                     </button>
@@ -432,20 +474,21 @@ export function VenueDashboard() {
                 </div>
               </div>
 
+              {/* Pill Tab Switcher */}
               <div
                 role="tablist"
                 aria-label="Cấu hình cơ sở"
-                className="flex gap-2 mt-5 mb-6"
+                className="inline-flex flex-wrap gap-1.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-1 mt-5 mb-6"
               >
                 <button
                   type="button"
                   role="tab"
                   aria-selected={activeTab === 'info'}
                   onClick={() => setActiveTab('info')}
-                  className={`h-[40px] px-4 border-2 border-[#14213D] text-[13px] font-bold cursor-pointer ${
+                  className={`h-[38px] rounded-lg px-4 text-[13px] font-bold transition-all cursor-pointer ${
                     activeTab === 'info'
-                      ? 'bg-[#14213D] text-white'
-                      : 'bg-white text-[#14213D] hover:bg-[#EEF2F6]'
+                      ? 'bg-[#329DD2] text-white shadow-xs'
+                      : 'text-[#475569] hover:text-[#0F172A]'
                   }`}
                 >
                   Thông tin cơ sở
@@ -455,10 +498,10 @@ export function VenueDashboard() {
                   role="tab"
                   aria-selected={activeTab === 'hours'}
                   onClick={() => setActiveTab('hours')}
-                  className={`h-[40px] px-4 border-2 border-[#14213D] text-[13px] font-bold cursor-pointer ${
+                  className={`h-[38px] rounded-lg px-4 text-[13px] font-bold transition-all cursor-pointer ${
                     activeTab === 'hours'
-                      ? 'bg-[#14213D] text-white'
-                      : 'bg-white text-[#14213D] hover:bg-[#EEF2F6]'
+                      ? 'bg-[#329DD2] text-white shadow-xs'
+                      : 'text-[#475569] hover:text-[#0F172A]'
                   }`}
                 >
                   Giờ mở cửa 7 ngày ({selectedVenue.openingHours.length}/7)

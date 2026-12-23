@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <defs>
+    <linearGradient id="roomWall" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC" />
+      <stop offset="100%" stop-color="#EBF3F9" />
+    </linearGradient>
+    <linearGradient id="windowSky" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#329DD2" />
+      <stop offset="100%" stop-color="#85D2F4" />
+    </linearGradient>
+    <linearGradient id="oakTop" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E7C9A4" />
+      <stop offset="100%" stop-color="#D7B284" />
+    </linearGradient>
+  </defs>
+
+  <!-- Airy modern Scandinavian room -->
+  <rect width="800" height="350" fill="url(#roomWall)" />
+  <rect y="350" width="800" height="150" fill="#E2E8F0" />
+  <polygon points="0,350 800,350 800,500 0,500" fill="#F1F5F9" />
+
+  <!-- Floor-to-ceiling sunlit window showing sky blue -->
+  <rect x="44" y="42" width="270" height="270" rx="12" fill="url(#windowSky)" />
+  <circle cx="135" cy="180" r="44" fill="#FFFFFF" opacity="0.72" />
+  <circle cx="188" cy="172" r="52" fill="#FFFFFF" opacity="0.72" />
+  <rect x="44" y="42" width="270" height="270" rx="12" stroke="#CBD5E1" stroke-width="5" fill="none" />
+  <line x1="179" y1="42" x2="179" y2="312" stroke="#CBD5E1" stroke-width="4" />
+
+  <!-- Wall-mounted glass whiteboard with clean schedule blocks -->
+  <rect x="372" y="76" width="356" height="184" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
+  <rect x="398" y="104" width="110" height="14" rx="7" fill="#329DD2" opacity="0.85" />
+  <rect x="398" y="132" width="175" height="9" rx="4.5" fill="#CBD5E1" />
+  <rect x="398" y="152" width="142" height="9" rx="4.5" fill="#CBD5E1" />
+  <rect x="598" y="104" width="102" height="58" rx="8" fill="#EAF6FC" />
+  <rect x="614" y="120" width="44" height="10" rx="5" fill="#329DD2" />
+  <rect x="614" y="138" width="66" height="10" rx="5" fill="#EB2F33" opacity="0.9" />
+  <rect x="398" y="186" width="84" height="44" rx="8" fill="#F8FAFC" stroke="#E2E8F0" />
+  <rect x="496" y="186" width="84" height="44" rx="8" fill="#EAF6FC" />
+  <rect x="594" y="186" width="106" height="44" rx="8" fill="#F8FAFC" stroke="#E2E8F0" />
+
+  <!-- Minimalist pendant lamps -->
+  <line x1="295" y1="0" x2="295" y2="54" stroke="#64748B" stroke-width="2" />
+  <path d="M 268 72 C 268 54, 322 54, 322 72 Z" fill="#0F172A" />
+  <line x1="505" y1="0" x2="505" y2="54" stroke="#64748B" stroke-width="2" />
+  <path d="M 478 72 C 478 54, 532 54, 532 72 Z" fill="#0F172A" />
+
+  <!-- Indoor greenery accent -->
+  <g transform="translate(740, 294)">
+    <rect x="-18" y="12" width="36" height="44" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
+    <ellipse cx="-14" cy="-8" rx="18" ry="28" transform="rotate(-24 -14 -8)" fill="#10B981" opacity="0.88" />
+    <ellipse cx="12" cy="-12" rx="16" ry="26" transform="rotate(20 12 -12)" fill="#059669" opacity="0.9" />
+    <ellipse cx="0" cy="-22" rx="14" ry="24" fill="#34D399" opacity="0.9" />
+  </g>
+
+  <!-- Collaborative oak table & minimalist chairs -->
+  <g>
+    <!-- Back chairs -->
+    <rect x="230" y="294" width="66" height="54" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
+    <rect x="366" y="294" width="66" height="54" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
+    <rect x="502" y="294" width="66" height="54" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
+
+    <!-- Table shadow -->
+    <ellipse cx="400" cy="456" rx="255" ry="20" fill="#0F172A" fill-opacity="0.08" />
+
+    <!-- Table legs -->
+    <line x1="196" y1="364" x2="176" y2="452" stroke="#334155" stroke-width="8" stroke-linecap="round" />
+    <line x1="604" y1="364" x2="624" y2="452" stroke="#334155" stroke-width="8" stroke-linecap="round" />
+
+    <!-- Table surface -->
+    <polygon points="154,340 646,340 688,392 112,392" fill="url(#oakTop)" />
+    <rect x="112" y="392" width="576" height="12" rx="4" fill="#C49C6C" />
+
+    <!-- Sleek laptop & notebook on table -->
+    <polygon points="270,356 346,356 356,374 260,374" fill="#0F172A" opacity="0.82" />
+    <rect x="442" y="358" width="58" height="20" rx="4" fill="#FFFFFF" />
+    <rect x="448" y="364" width="24" height="4" rx="2" fill="#329DD2" />
+    <circle cx="536" cy="368" r="7" fill="#EB2F33" />
+  </g>
+</svg>

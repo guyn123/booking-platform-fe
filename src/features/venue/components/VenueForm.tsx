@@ -227,6 +227,13 @@ export function VenueForm({
 
   const slugField = register('slug');
 
+  const getFieldClass = (hasError?: boolean) =>
+    `w-full h-[44px] rounded-xl px-3.5 border bg-white text-[14px] text-[#0F172A] placeholder:text-[#94A3B8] transition-all focus:outline-none focus:ring-4 ${
+      hasError
+        ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
+        : 'border-[#CBD5E1] focus:border-[#329DD2] focus:ring-[#329DD2]/15'
+    }`;
+
   return (
     <form
       onSubmit={handleSubmit(handleFormSubmit)}
@@ -236,18 +243,51 @@ export function VenueForm({
       {formError && (
         <div
           role="alert"
-          className="border-2 border-[#B42318] bg-[#FEF3F2] px-3.5 py-2.5 text-[13px] font-semibold text-[#B42318]"
+          className="flex items-start gap-2.5 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-3 text-[13px] font-semibold text-[#B91C1C]"
         >
-          {formError}
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            className="mt-0.5 shrink-0"
+            aria-hidden="true"
+          >
+            <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.6" />
+            <path
+              d="M8 4.8V8.5M8 11.2H8.01"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+            />
+          </svg>
+          <span>{formError}</span>
         </div>
       )}
 
       {successMessage && (
         <div
           role="status"
-          className="border-2 border-[#14213D] bg-[#E8F7EE] px-3.5 py-2.5 text-[13px] font-semibold text-[#0F5132]"
+          className="flex items-start gap-2.5 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] px-3.5 py-3 text-[13px] font-semibold text-[#059669]"
         >
-          {successMessage}
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            className="mt-0.5 shrink-0"
+            aria-hidden="true"
+          >
+            <circle cx="8" cy="8" r="7" fill="#10B981" />
+            <path
+              d="M5 8.2L7 10.2L11 6"
+              stroke="#FFFFFF"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span>{successMessage}</span>
         </div>
       )}
 
@@ -255,9 +295,9 @@ export function VenueForm({
         <div>
           <label
             htmlFor="venue-name"
-            className="block text-[13px] font-bold text-[#14213D] mb-1.5"
+            className="block text-[13px] font-semibold text-[#0F172A] mb-1.5"
           >
-            Tên cơ sở <span className="text-[#B42318]">*</span>
+            Tên cơ sở <span className="text-[#DC2626]">*</span>
           </label>
           <input
             id="venue-name"
@@ -265,10 +305,10 @@ export function VenueForm({
             placeholder="Sân cầu lông FitZone Nguyễn Trãi"
             aria-invalid={Boolean(errors.name)}
             {...register('name')}
-            className="w-full h-[44px] px-3.5 border-2 border-[#14213D] bg-white text-[14px] text-[#14213D] focus:outline-none focus:border-[#2446D8]"
+            className={getFieldClass(Boolean(errors.name))}
           />
           {errors.name && (
-            <p role="alert" className="mt-1 text-[12px] font-semibold text-[#B42318]">
+            <p role="alert" className="mt-1.5 text-[12px] font-semibold text-[#B91C1C]">
               {errors.name.message}
             </p>
           )}
@@ -277,12 +317,12 @@ export function VenueForm({
         <div>
           <label
             htmlFor="venue-slug"
-            className="block text-[13px] font-bold text-[#14213D] mb-1.5"
+            className="block text-[13px] font-semibold text-[#0F172A] mb-1.5"
           >
-            Đường dẫn đặt lịch <span className="text-[#B42318]">*</span>
+            Đường dẫn đặt lịch <span className="text-[#DC2626]">*</span>
           </label>
           <div className="flex items-stretch">
-            <span className="inline-flex items-center px-3 border-2 border-r-0 border-[#14213D] bg-[#EEF2F6] text-[13px] font-bold text-[#4F5F75]">
+            <span className="inline-flex items-center px-3.5 rounded-l-xl border border-r-0 border-[#CBD5E1] bg-[#F8FAFC] text-[13px] font-bold text-[#64748B]">
               /
             </span>
             <input
@@ -295,23 +335,27 @@ export function VenueForm({
                 setSlugTouched(true);
                 slugField.onChange(event);
               }}
-              className="w-full h-[44px] px-3 border-2 border-[#14213D] bg-white text-[14px] text-[#14213D] focus:outline-none focus:border-[#2446D8]"
+              className={`w-full h-[44px] rounded-r-xl px-3 border bg-white text-[14px] text-[#0F172A] placeholder:text-[#94A3B8] transition-all focus:outline-none focus:ring-4 ${
+                Boolean(errors.slug) || slugStatus === 'taken'
+                  ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
+                  : 'border-[#CBD5E1] focus:border-[#329DD2] focus:ring-[#329DD2]/15'
+              }`}
             />
           </div>
           {errors.slug ? (
-            <p role="alert" className="mt-1 text-[12px] font-semibold text-[#B42318]">
+            <p role="alert" className="mt-1.5 text-[12px] font-semibold text-[#B91C1C]">
               {errors.slug.message}
             </p>
           ) : slugStatus === 'checking' ? (
-            <p className="mt-1 text-[12px] text-[#4F5F75]">
+            <p className="mt-1.5 text-[12px] text-[#64748B]">
               Đang kiểm tra đường dẫn...
             </p>
           ) : slugStatus === 'available' ? (
-            <p className="mt-1 text-[12px] font-semibold text-[#0F5132]">
+            <p className="mt-1.5 text-[12px] font-semibold text-[#059669]">
               Đường dẫn khả dụng: /{watchedSlug.trim().toLowerCase()}
             </p>
           ) : slugStatus === 'taken' ? (
-            <p role="alert" className="mt-1 text-[12px] font-semibold text-[#B42318]">
+            <p role="alert" className="mt-1.5 text-[12px] font-semibold text-[#B91C1C]">
               Đường dẫn này đã được sử dụng, vui lòng chọn slug khác.
             </p>
           ) : null}
@@ -322,9 +366,9 @@ export function VenueForm({
         <div className="md:col-span-2">
           <label
             htmlFor="venue-address"
-            className="block text-[13px] font-bold text-[#14213D] mb-1.5"
+            className="block text-[13px] font-semibold text-[#0F172A] mb-1.5"
           >
-            Địa chỉ chi tiết <span className="text-[#B42318]">*</span>
+            Địa chỉ chi tiết <span className="text-[#DC2626]">*</span>
           </label>
           <input
             id="venue-address"
@@ -332,10 +376,10 @@ export function VenueForm({
             placeholder="Số 123 Nguyễn Trãi"
             aria-invalid={Boolean(errors.address)}
             {...register('address')}
-            className="w-full h-[44px] px-3.5 border-2 border-[#14213D] bg-white text-[14px] text-[#14213D] focus:outline-none focus:border-[#2446D8]"
+            className={getFieldClass(Boolean(errors.address))}
           />
           {errors.address && (
-            <p role="alert" className="mt-1 text-[12px] font-semibold text-[#B42318]">
+            <p role="alert" className="mt-1.5 text-[12px] font-semibold text-[#B91C1C]">
               {errors.address.message}
             </p>
           )}
@@ -344,7 +388,7 @@ export function VenueForm({
         <div>
           <label
             htmlFor="venue-ward"
-            className="block text-[13px] font-bold text-[#14213D] mb-1.5"
+            className="block text-[13px] font-semibold text-[#0F172A] mb-1.5"
           >
             Phường / Xã
           </label>
@@ -353,14 +397,14 @@ export function VenueForm({
             type="text"
             placeholder="Thượng Đình"
             {...register('ward')}
-            className="w-full h-[44px] px-3.5 border-2 border-[#14213D] bg-white text-[14px] text-[#14213D] focus:outline-none focus:border-[#2446D8]"
+            className={getFieldClass(false)}
           />
         </div>
 
         <div>
           <label
             htmlFor="venue-district"
-            className="block text-[13px] font-bold text-[#14213D] mb-1.5"
+            className="block text-[13px] font-semibold text-[#0F172A] mb-1.5"
           >
             Quận / Huyện
           </label>
@@ -369,16 +413,16 @@ export function VenueForm({
             type="text"
             placeholder="Thanh Xuân"
             {...register('district')}
-            className="w-full h-[44px] px-3.5 border-2 border-[#14213D] bg-white text-[14px] text-[#14213D] focus:outline-none focus:border-[#2446D8]"
+            className={getFieldClass(false)}
           />
         </div>
 
         <div>
           <label
             htmlFor="venue-city"
-            className="block text-[13px] font-bold text-[#14213D] mb-1.5"
+            className="block text-[13px] font-semibold text-[#0F172A] mb-1.5"
           >
-            Tỉnh / Thành phố <span className="text-[#B42318]">*</span>
+            Tỉnh / Thành phố <span className="text-[#DC2626]">*</span>
           </label>
           <input
             id="venue-city"
@@ -386,10 +430,10 @@ export function VenueForm({
             placeholder="Hà Nội"
             aria-invalid={Boolean(errors.city)}
             {...register('city')}
-            className="w-full h-[44px] px-3.5 border-2 border-[#14213D] bg-white text-[14px] text-[#14213D] focus:outline-none focus:border-[#2446D8]"
+            className={getFieldClass(Boolean(errors.city))}
           />
           {errors.city && (
-            <p role="alert" className="mt-1 text-[12px] font-semibold text-[#B42318]">
+            <p role="alert" className="mt-1.5 text-[12px] font-semibold text-[#B91C1C]">
               {errors.city.message}
             </p>
           )}
@@ -398,7 +442,7 @@ export function VenueForm({
         <div>
           <label
             htmlFor="venue-phone"
-            className="block text-[13px] font-bold text-[#14213D] mb-1.5"
+            className="block text-[13px] font-semibold text-[#0F172A] mb-1.5"
           >
             Số điện thoại liên hệ
           </label>
@@ -407,14 +451,14 @@ export function VenueForm({
             type="tel"
             placeholder="0901234567"
             {...register('phone')}
-            className="w-full h-[44px] px-3.5 border-2 border-[#14213D] bg-white text-[14px] text-[#14213D] focus:outline-none focus:border-[#2446D8]"
+            className={getFieldClass(false)}
           />
         </div>
 
         <div>
           <label
             htmlFor="venue-contact-email"
-            className="block text-[13px] font-bold text-[#14213D] mb-1.5"
+            className="block text-[13px] font-semibold text-[#0F172A] mb-1.5"
           >
             Email liên hệ cơ sở
           </label>
@@ -424,10 +468,10 @@ export function VenueForm({
             placeholder="lienhe@fitzone.vn"
             aria-invalid={Boolean(errors.contactEmail)}
             {...register('contactEmail')}
-            className="w-full h-[44px] px-3.5 border-2 border-[#14213D] bg-white text-[14px] text-[#14213D] focus:outline-none focus:border-[#2446D8]"
+            className={getFieldClass(Boolean(errors.contactEmail))}
           />
           {errors.contactEmail && (
-            <p role="alert" className="mt-1 text-[12px] font-semibold text-[#B42318]">
+            <p role="alert" className="mt-1.5 text-[12px] font-semibold text-[#B91C1C]">
               {errors.contactEmail.message}
             </p>
           )}
@@ -437,14 +481,14 @@ export function VenueForm({
           <div>
             <label
               htmlFor="venue-status"
-              className="block text-[13px] font-bold text-[#14213D] mb-1.5"
+              className="block text-[13px] font-semibold text-[#0F172A] mb-1.5"
             >
               Trạng thái hiển thị
             </label>
             <select
               id="venue-status"
               {...register('status')}
-              className="w-full h-[44px] px-3.5 border-2 border-[#14213D] bg-white text-[14px] text-[#14213D] focus:outline-none focus:border-[#2446D8]"
+              className={`${getFieldClass(false)} cursor-pointer`}
             >
               <option value="ACTIVE">Đang hoạt động (Công khai)</option>
               <option value="HIDDEN">Tạm ẩn</option>
@@ -456,7 +500,7 @@ export function VenueForm({
       <div>
         <label
           htmlFor="venue-description"
-          className="block text-[13px] font-bold text-[#14213D] mb-1.5"
+          className="block text-[13px] font-semibold text-[#0F172A] mb-1.5"
         >
           Mô tả cơ sở
         </label>
@@ -465,7 +509,7 @@ export function VenueForm({
           rows={3}
           placeholder="Ví dụ: 8 sân cầu lông thảm tiêu chuẩn, bãi đỗ xe miễn phí..."
           {...register('description')}
-          className="w-full px-3.5 py-2.5 border-2 border-[#14213D] bg-white text-[14px] text-[#14213D] focus:outline-none focus:border-[#2446D8]"
+          className="w-full rounded-xl px-3.5 py-2.5 border border-[#CBD5E1] bg-white text-[14px] text-[#0F172A] placeholder:text-[#94A3B8] transition-all focus:outline-none focus:border-[#329DD2] focus:ring-4 focus:ring-[#329DD2]/15"
         />
       </div>
 
@@ -476,7 +520,7 @@ export function VenueForm({
           <button
             type="button"
             onClick={onCancel}
-            className="h-[46px] px-5 border-2 border-[#14213D] bg-white text-[14px] font-bold text-[#14213D] hover:bg-[#EEF2F6] cursor-pointer"
+            className="h-[46px] rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] hover:border-[#CBD5E1] px-5 text-[14px] font-semibold text-[#475569] hover:text-[#0F172A] transition-colors cursor-pointer"
           >
             Hủy
           </button>
@@ -484,7 +528,7 @@ export function VenueForm({
         <button
           type="submit"
           disabled={isSubmitting || slugStatus === 'taken'}
-          className="h-[46px] px-6 bg-[#2446D8] hover:bg-[#1D39B8] text-white border-2 border-[#14213D] shadow-[4px_4px_0_#14213D] text-[14px] font-bold cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+          className="h-[46px] rounded-xl bg-[#329DD2] hover:bg-[#1E7EB0] text-white px-6 text-[14px] font-bold shadow-sm shadow-[#329DD2]/25 transition-all hover:-translate-y-0.5 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
         >
           {isSubmitting ? 'Đang lưu...' : submitLabel}
         </button>

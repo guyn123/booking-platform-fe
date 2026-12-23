@@ -21,4 +21,25 @@
   --color-booking-muted: #4f5f75;
   --color-booking-border-soft: #cbd5e1;
   --color-booking-border-mid: #aeb9c8;
+
+  /* Commercial Travel / OTA x Sporty Energy tokens (designer.md) */
+  --color-brand-sky: #329dd2;
+  --color-brand-sky-dark: #1e7eb0;
+  --color-brand-sky-deep: #156691;
+  --color-brand-sky-soft: #eaf6fc;
+  --color-brand-cloud: #f8fafc;
+  --color-brand-action: #eb2f33;
+  --color-brand-action-hover: #d12024;
+  --color-brand-action-soft: #fef2f2;
+  --color-brand-ink: #0f172a;
+  --color-brand-body: #475569;
+  --color-brand-muted: #64748b;
+  --color-brand-line: #e2e8f0;
+  --color-brand-success: #10b981;
+  --color-brand-success-soft: #ecfdf5;
+  --color-brand-star: #f59e0b;
+}
+
+html {
+  scroll-behavior: smooth;
 }

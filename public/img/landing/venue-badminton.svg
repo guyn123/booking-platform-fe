@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <defs>
+    <linearGradient id="hallWall" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#EAF6FC" />
+      <stop offset="100%" stop-color="#D4ECFA" />
+    </linearGradient>
+    <linearGradient id="courtFloor" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2285BA" />
+      <stop offset="100%" stop-color="#176693" />
+    </linearGradient>
+    <linearGradient id="surroundFloor" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#329DD2" />
+      <stop offset="100%" stop-color="#217FB0" />
+    </linearGradient>
+    <linearGradient id="lightBeam" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.5" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <!-- Bright modern indoor arena backdrop -->
+  <rect width="800" height="240" fill="url(#hallWall)" />
+
+  <!-- Architectural ceiling & skylights -->
+  <polygon points="0,0 800,0 710,96 90,96" fill="#175D84" opacity="0.12" />
+  <g stroke="#329DD2" stroke-opacity="0.22" stroke-width="2">
+    <line x1="0" y1="44" x2="800" y2="44" />
+    <line x1="120" y1="0" x2="180" y2="96" />
+    <line x1="280" y1="0" x2="310" y2="96" />
+    <line x1="520" y1="0" x2="490" y2="96" />
+    <line x1="680" y1="0" x2="620" y2="96" />
+  </g>
+
+  <!-- Overhead LED panel lights + soft daylight glow -->
+  <g>
+    <rect x="165" y="64" width="110" height="10" rx="5" fill="#FFFFFF" />
+    <rect x="345" y="64" width="110" height="10" rx="5" fill="#FFFFFF" />
+    <rect x="525" y="64" width="110" height="10" rx="5" fill="#FFFFFF" />
+    <polygon points="165,74 275,74 325,250 115,250" fill="url(#lightBeam)" />
+    <polygon points="345,74 455,74 510,250 290,250" fill="url(#lightBeam)" />
+    <polygon points="525,74 635,74 685,250 475,250" fill="url(#lightBeam)" />
+  </g>
+
+  <!-- Back windows showing clear blue sky -->
+  <g>
+    <rect x="70" y="114" width="150" height="82" rx="6" fill="#329DD2" opacity="0.32" />
+    <rect x="240" y="114" width="150" height="82" rx="6" fill="#329DD2" opacity="0.32" />
+    <rect x="410" y="114" width="150" height="82" rx="6" fill="#329DD2" opacity="0.32" />
+    <rect x="580" y="114" width="150" height="82" rx="6" fill="#329DD2" opacity="0.32" />
+  </g>
+
+  <!-- Floor base -->
+  <rect y="232" width="800" height="268" fill="url(#surroundFloor)" />
+
+  <!-- Perspective badminton court mat -->
+  <polygon points="145,258 655,258 760,480 40,480" fill="url(#courtFloor)" />
+
+  <!-- Crisp white court lines -->
+  <g stroke="#FFFFFF" stroke-width="3" stroke-opacity="0.92">
+    <polygon points="168,266 632,266 724,466 76,466" fill="none" />
+    <line x1="205" y1="266" x2="128" y2="466" stroke-width="2" />
+    <line x1="595" y1="266" x2="672" y2="466" stroke-width="2" />
+    <line x1="400" y1="266" x2="400" y2="466" stroke-width="2" />
+    <line x1="138" y1="334" x2="662" y2="334" stroke-width="2.2" />
+    <line x1="112" y1="392" x2="688" y2="392" stroke-width="2.2" />
+  </g>
+
+  <!-- Badminton net posts and taut net -->
+  <g>
+    <line x1="126" y1="242" x2="126" y2="364" stroke="#0F172A" stroke-width="5" stroke-linecap="round" />
+    <line x1="674" y1="242" x2="674" y2="364" stroke="#0F172A" stroke-width="5" stroke-linecap="round" />
+    <rect x="128" y="254" width="544" height="58" fill="#FFFFFF" fill-opacity="0.22" />
+    <line x1="126" y1="254" x2="674" y2="254" stroke="#FFFFFF" stroke-width="5" />
+    <line x1="126" y1="259" x2="674" y2="259" stroke="#EB2F33" stroke-width="2" />
+    <g stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1">
+      <line x1="128" y1="272" x2="672" y2="272" />
+      <line x1="128" y1="286" x2="672" y2="286" />
+      <line x1="128" y1="300" x2="672" y2="300" />
+      <line x1="180" y1="258" x2="180" y2="312" />
+      <line x1="235" y1="258" x2="235" y2="312" />
+      <line x1="290" y1="258" x2="290" y2="312" />
+      <line x1="345" y1="258" x2="345" y2="312" />
+      <line x1="400" y1="258" x2="400" y2="312" />
+      <line x1="455" y1="258" x2="455" y2="312" />
+      <line x1="510" y1="258" x2="510" y2="312" />
+      <line x1="565" y1="258" x2="565" y2="312" />
+      <line x1="620" y1="258" x2="620" y2="312" />
+    </g>
+  </g>
+
+  <!-- Crisp shuttlecock accent mid-air -->
+  <g transform="translate(495, 198) rotate(-28)">
+    <polygon points="0,0 -11,-18 11,-18" fill="#FFFFFF" opacity="0.95" />
+    <circle cx="0" cy="4" r="6" fill="#EB2F33" />
+    <circle cx="0" cy="4" r="2.5" fill="#FFFFFF" />
+  </g>
+</svg>

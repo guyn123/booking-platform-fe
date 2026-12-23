@@ -107,84 +107,107 @@ export function OnboardingFlow({ onCompleted }: OnboardingFlowProps) {
   };
 
   return (
-    <div className="max-w-[820px] mx-auto px-5 sm:px-6 py-8 sm:py-10">
-      <div className="mb-6">
-        <div className="inline-flex items-center gap-2.5 mb-2">
+    <div className="max-w-[860px] mx-auto px-5 sm:px-6 py-8 sm:py-10">
+      <div className="mb-7">
+        <span className="inline-flex items-center gap-2 rounded-full bg-[#EAF6FC] px-3.5 py-1 text-[12px] font-bold text-[#1E7EB0]">
           <span
-            className="inline-block w-6 h-[2px] bg-[#2446D8]"
+            className="h-1.5 w-1.5 rounded-full bg-[#329DD2]"
             aria-hidden="true"
           />
-          <span className="text-[12px] font-bold uppercase tracking-wide text-[#2446D8]">
-            Thiết lập Chủ cơ sở
-          </span>
-        </div>
-        <h1 className="text-[26px] sm:text-[30px] font-extrabold tracking-[-0.02em] text-[#14213D]">
+          Thiết lập Đối tác ĐặtChỗ
+        </span>
+        <h1 className="mt-3 text-[26px] sm:text-[32px] font-extrabold tracking-[-0.025em] text-[#0F172A]">
           Mở trang đặt lịch đầu tiên của bạn
         </h1>
-        <p className="mt-1.5 text-[14px] text-[#4F5F75]">
+        <p className="mt-1.5 text-[14.5px] text-[#475569]">
           Hoàn tất 2 bước ngắn để khởi tạo tổ chức (gói Miễn phí) và cấu hình
           cơ sở cùng giờ mở cửa 7 ngày.
         </p>
       </div>
 
-      <ol className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+      <ol className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-7">
         <li
-          className={`border-2 border-[#14213D] px-4 py-3 ${
+          className={`rounded-2xl border px-5 py-4 transition-all ${
             activeStep === 1
-              ? 'bg-[#2446D8] text-white shadow-[4px_4px_0_#14213D]'
-              : 'bg-[#E8F7EE] text-[#0F5132]'
+              ? 'bg-[#329DD2] border-[#329DD2] text-white shadow-md shadow-[#329DD2]/25'
+              : 'bg-[#ECFDF5] border-[#A7F3D0] text-[#059669]'
           }`}
         >
-          <span className="block text-[11px] font-bold uppercase tracking-wide opacity-90">
-            Bước 1 {activeStep > 1 ? '· Hoàn tất' : '· Đang thực hiện'}
+          <span className="flex items-center gap-2 text-[11.5px] font-bold uppercase tracking-wider opacity-90">
+            <span>Bước 1</span>
+            <span>·</span>
+            <span>{activeStep > 1 ? 'Hoàn tất' : 'Đang thực hiện'}</span>
           </span>
-          <span className="block text-[14px] font-extrabold mt-0.5">
+          <span className="block text-[15px] font-extrabold mt-1">
             Khởi tạo tổ chức (Tenant)
           </span>
         </li>
+
         <li
-          className={`border-2 border-[#14213D] px-4 py-3 ${
+          className={`rounded-2xl border px-5 py-4 transition-all ${
             activeStep === 2
-              ? 'bg-[#2446D8] text-white shadow-[4px_4px_0_#14213D]'
-              : 'bg-white text-[#4F5F75]'
+              ? 'bg-[#329DD2] border-[#329DD2] text-white shadow-md shadow-[#329DD2]/25'
+              : 'bg-white border-[#E2E8F0] text-[#64748B]'
           }`}
         >
-          <span className="block text-[11px] font-bold uppercase tracking-wide opacity-90">
-            Bước 2 {activeStep === 2 ? '· Đang thực hiện' : '· Tiếp theo'}
+          <span className="flex items-center gap-2 text-[11.5px] font-bold uppercase tracking-wider opacity-90">
+            <span>Bước 2</span>
+            <span>·</span>
+            <span>{activeStep === 2 ? 'Đang thực hiện' : 'Tiếp theo'}</span>
           </span>
-          <span className="block text-[14px] font-extrabold mt-0.5">
+          <span
+            className={`block text-[15px] font-extrabold mt-1 ${
+              activeStep === 2 ? 'text-white' : 'text-[#0F172A]'
+            }`}
+          >
             Tạo cơ sở & Giờ mở cửa 7 ngày
           </span>
         </li>
       </ol>
 
       {activeStep === 1 ? (
-        <div className="bg-white border-2 border-[#14213D] shadow-[8px_8px_0_#14213D] p-6 sm:p-8">
-          <h2 className="text-[20px] font-extrabold text-[#14213D]">
+        <div className="rounded-2xl bg-white border border-[#E2E8F0] shadow-sm p-6 sm:p-8">
+          <h2 className="text-[20px] font-extrabold text-[#0F172A]">
             Bước 1: Đặt tên tổ chức / thương hiệu
           </h2>
-          <p className="mt-1.5 text-[14px] text-[#4F5F75]">
+          <p className="mt-1.5 text-[14px] text-[#475569]">
             Tài khoản của bạn sẽ được nâng lên vai trò Chủ cơ sở (OWNER) với gói{' '}
-            <strong className="text-[#14213D]">Miễn phí (FREE)</strong>.
+            <strong className="text-[#0F172A]">Miễn phí (FREE)</strong>.
           </p>
 
           {tenantError && (
             <div
               role="alert"
-              className="mt-4 border-2 border-[#B42318] bg-[#FEF3F2] px-3.5 py-2.5 text-[13px] font-semibold text-[#B42318]"
+              className="mt-5 flex items-start gap-2.5 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-3 text-[13px] font-semibold text-[#B91C1C]"
             >
-              {tenantError}
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                className="mt-0.5 shrink-0"
+                aria-hidden="true"
+              >
+                <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.6" />
+                <path
+                  d="M8 4.8V8.5M8 11.2H8.01"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <span>{tenantError}</span>
             </div>
           )}
 
-          <form onSubmit={handleCreateTenant} className="mt-5 space-y-4">
+          <form onSubmit={handleCreateTenant} className="mt-5 space-y-5">
             <div>
               <label
                 htmlFor="onboarding-tenant-name"
-                className="block text-[13px] font-bold text-[#14213D] mb-1.5"
+                className="block text-[13px] font-semibold text-[#0F172A] mb-1.5"
               >
                 Tên tổ chức / Hệ thống cơ sở{' '}
-                <span className="text-[#B42318]">*</span>
+                <span className="text-[#DC2626]">*</span>
               </label>
               <input
                 id="onboarding-tenant-name"
@@ -192,7 +215,7 @@ export function OnboardingFlow({ onCompleted }: OnboardingFlowProps) {
                 value={tenantName}
                 onChange={e => setTenantName(e.target.value)}
                 placeholder="Ví dụ: Hệ thống Sân Cầu Lông FitZone"
-                className="w-full h-[46px] px-3.5 border-2 border-[#14213D] bg-white text-[14px] text-[#14213D] focus:outline-none focus:border-[#2446D8]"
+                className="w-full h-[46px] rounded-xl px-3.5 border border-[#CBD5E1] bg-white text-[14px] text-[#0F172A] placeholder:text-[#94A3B8] transition-all focus:outline-none focus:border-[#329DD2] focus:ring-4 focus:ring-[#329DD2]/15"
               />
             </div>
 
@@ -200,22 +223,33 @@ export function OnboardingFlow({ onCompleted }: OnboardingFlowProps) {
               <button
                 type="submit"
                 disabled={isCreatingTenant}
-                className="h-[46px] px-6 bg-[#2446D8] hover:bg-[#1D39B8] text-white border-2 border-[#14213D] shadow-[4px_4px_0_#14213D] text-[14px] font-bold cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                className="inline-flex h-[46px] items-center justify-center gap-2 rounded-xl bg-[#329DD2] hover:bg-[#1E7EB0] text-white px-6 text-[14px] font-bold shadow-sm shadow-[#329DD2]/25 transition-all hover:-translate-y-0.5 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                {isCreatingTenant
-                  ? 'Đang khởi tạo...'
-                  : 'Tiếp tục bước 2 →'}
+                <span>
+                  {isCreatingTenant ? 'Đang khởi tạo...' : 'Tiếp tục bước 2'}
+                </span>
+                {!isCreatingTenant && (
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path
+                      d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                )}
               </button>
             </div>
           </form>
         </div>
       ) : (
-        <div className="bg-white border-2 border-[#14213D] shadow-[8px_8px_0_#14213D] p-6 sm:p-8">
-          <div className="mb-5 pb-4 border-b border-[#CBD5E1]">
-            <h2 className="text-[20px] font-extrabold text-[#14213D]">
+        <div className="rounded-2xl bg-white border border-[#E2E8F0] shadow-sm p-6 sm:p-8">
+          <div className="mb-6 pb-5 border-b border-[#E2E8F0]">
+            <h2 className="text-[20px] font-extrabold text-[#0F172A]">
               Bước 2: Thông tin cơ sở đầu tiên
             </h2>
-            <p className="mt-1 text-[13px] text-[#4F5F75]">
+            <p className="mt-1 text-[13.5px] text-[#475569]">
               {tenantCreatedName
                 ? `Tổ chức "${tenantCreatedName}" đã sẵn sàng. Hãy khai báo cơ sở và giờ mở cửa.`
                 : 'Khai báo địa điểm, đường dẫn công khai /[slug] và khung giờ mở cửa.'}
@@ -227,7 +261,7 @@ export function OnboardingFlow({ onCompleted }: OnboardingFlowProps) {
             submitLabel="Hoàn tất & Mở Dashboard"
             onSubmitValues={handleCreateFirstVenue}
           >
-            <div className="pt-4 border-t border-[#CBD5E1]">
+            <div className="pt-5 border-t border-[#E2E8F0]">
               <OpeningHoursEditor
                 rows={scheduleRows}
                 onChange={nextRows => {
