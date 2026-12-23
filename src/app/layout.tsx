@@ -1,7 +1,10 @@
 'use client';
 import '@ant-design/v5-patch-for-react-19';
 import type { ErrorInfo } from 'react';
-import { Roboto, Roboto_Mono as RobotoMono } from 'next/font/google';
+import {
+  Plus_Jakarta_Sans as PlusJakartaSans,
+  Roboto_Mono as RobotoMono,
+} from 'next/font/google';
 import { AntdRegistry } from '@ant-design/nextjs-registry';
 import { ErrorBoundary } from 'react-error-boundary';
 import '../i18n';
@@ -10,9 +13,10 @@ import '../styles/global.scss';
 import ErrorBoundaryFallback from '@/components/common/ErrorBoundaryFallback';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
-const robotoSans = Roboto({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
+const plusJakartaSans = PlusJakartaSans({
+  variable: '--font-plus-jakarta',
+  subsets: ['latin', 'vietnamese'],
+  weight: ['400', '500', '600', '700', '800'],
 });
 
 const robotoMono = RobotoMono({
@@ -34,10 +38,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html>
+    <html lang="vi">
       <AntdRegistry>
         <body
-          className={`${robotoSans.variable} ${robotoMono.variable} antialiased`}
+          className={`${plusJakartaSans.variable} ${robotoMono.variable} antialiased bg-[#F8FAFC] text-[#0F172A] font-[family-name:var(--font-plus-jakarta),sans-serif]`}
         >
           <ErrorBoundary
             fallbackRender={ErrorBoundaryFallback}

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <defs>
+    <linearGradient id="pbSky" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#218AC1" />
+      <stop offset="65%" stop-color="#329DD2" />
+      <stop offset="100%" stop-color="#76C8EE" />
+    </linearGradient>
+    <linearGradient id="pbCourt" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#329DD2" />
+      <stop offset="100%" stop-color="#1D79AA" />
+    </linearGradient>
+    <linearGradient id="pbKitchen" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#196691" />
+      <stop offset="100%" stop-color="#1F7AB0" />
+    </linearGradient>
+  </defs>
+
+  <!-- Bright daytime rooftop sky -->
+  <rect width="800" height="255" fill="url(#pbSky)" />
+
+  <!-- Soft daylight clouds -->
+  <g fill="#FFFFFF" opacity="0.82">
+    <circle cx="140" cy="140" r="46" />
+    <circle cx="185" cy="130" r="54" />
+    <circle cx="235" cy="145" r="40" />
+    <circle cx="620" cy="112" r="50" />
+    <circle cx="675" cy="105" r="62" />
+    <circle cx="735" cy="122" r="44" />
+  </g>
+
+  <!-- Distant clean modern skyline silhouettes -->
+  <g fill="#156691" opacity="0.22">
+    <rect x="40" y="165" width="52" height="80" rx="3" />
+    <rect x="108" y="140" width="44" height="105" rx="3" />
+    <rect x="575" y="152" width="56" height="93" rx="3" />
+    <rect x="646" y="128" width="48" height="117" rx="3" />
+    <rect x="708" y="160" width="58" height="85" rx="3" />
+  </g>
+
+  <!-- Rooftop glass railing -->
+  <rect y="208" width="800" height="36" fill="#FFFFFF" fill-opacity="0.25" />
+  <line x1="0" y1="208" x2="800" y2="208" stroke="#FFFFFF" stroke-width="3" stroke-opacity="0.85" />
+  <line x1="0" y1="244" x2="800" y2="244" stroke="#0F172A" stroke-opacity="0.16" stroke-width="2" />
+
+  <!-- Rooftop court deck -->
+  <rect y="244" width="800" height="256" fill="#EAF6FC" />
+
+  <!-- Pickleball court perspective -->
+  <polygon points="150,264 650,264 758,484 42,484" fill="url(#pbCourt)" />
+  <!-- Non-volley kitchen zone -->
+  <polygon points="122,318 678,318 704,378 96,378" fill="url(#pbKitchen)" />
+
+  <!-- Crisp white pickleball lines -->
+  <g stroke="#FFFFFF" stroke-width="3.5">
+    <polygon points="150,264 650,264 758,484 42,484" fill="none" />
+    <line x1="122" y1="318" x2="678" y2="318" />
+    <line x1="96" y1="378" x2="704" y2="378" />
+    <line x1="400" y1="264" x2="400" y2="318" />
+    <line x1="400" y1="378" x2="400" y2="484" />
+  </g>
+
+  <!-- Sleek pickleball net -->
+  <g>
+    <line x1="92" y1="286" x2="92" y2="352" stroke="#0F172A" stroke-width="5" stroke-linecap="round" />
+    <line x1="708" y1="286" x2="708" y2="352" stroke="#0F172A" stroke-width="5" stroke-linecap="round" />
+    <rect x="94" y="294" width="612" height="46" fill="#0F172A" fill-opacity="0.18" />
+    <line x1="92" y1="294" x2="708" y2="294" stroke="#FFFFFF" stroke-width="5" />
+    <line x1="92" y1="299" x2="708" y2="299" stroke="#EB2F33" stroke-width="2" />
+  </g>
+
+  <!-- Vibrant pickleball & red paddle silhouette accent -->
+  <g transform="translate(612, 424) rotate(-18)">
+    <rect x="-24" y="-34" width="48" height="58" rx="16" fill="#EB2F33" />
+    <rect x="-20" y="-30" width="40" height="50" rx="13" stroke="#FFFFFF" stroke-width="2" fill="none" opacity="0.65" />
+    <rect x="-6" y="24" width="12" height="24" rx="4" fill="#0F172A" />
+  </g>
+  <g transform="translate(556, 412)">
+    <circle r="11" fill="#F8FAFC" stroke="#0F172A" stroke-opacity="0.12" stroke-width="1.5" />
+    <circle cx="-3" cy="-2" r="1.6" fill="#329DD2" />
+    <circle cx="3" cy="-2" r="1.6" fill="#329DD2" />
+    <circle cx="0" cy="3" r="1.6" fill="#329DD2" />
+  </g>
+</svg>

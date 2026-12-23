@@ -20,7 +20,7 @@ export default function PublicRootLayout({
 }>) {
   return (
     <div
-      className={`${plusJakartaSans.variable} min-h-screen bg-[#F4F7FA] text-[#14213D] font-[family-name:var(--font-plus-jakarta),sans-serif]`}
+      className={`${plusJakartaSans.variable} min-h-screen bg-[#F8FAFC] text-[#0F172A] font-[family-name:var(--font-plus-jakarta),sans-serif]`}
     >
       {children}
     </div>

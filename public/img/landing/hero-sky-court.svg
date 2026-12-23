@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 840" fill="none" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E88C2" />
+      <stop offset="48%" stop-color="#329DD2" />
+      <stop offset="100%" stop-color="#60BCE8" />
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="78%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.42" />
+      <stop offset="45%" stop-color="#BBE6FA" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#329DD2" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="cloudFade" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96" />
+      <stop offset="100%" stop-color="#E6F4FC" stop-opacity="0.82" />
+    </linearGradient>
+    <linearGradient id="courtSurface" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1A75A8" stop-opacity="0.58" />
+      <stop offset="100%" stop-color="#125B85" stop-opacity="0.82" />
+    </linearGradient>
+    <linearGradient id="redTrail" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#EB2F33" stop-opacity="0" />
+      <stop offset="55%" stop-color="#EB2F33" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#FF6B6E" stop-opacity="1" />
+    </linearGradient>
+    <filter id="softBlur" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="22" />
+    </filter>
+    <filter id="cloudBlur" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="8" />
+    </filter>
+  </defs>
+
+  <!-- Sky base -->
+  <rect width="1600" height="840" fill="url(#skyGrad)" />
+  <rect width="1600" height="840" fill="url(#sunGlow)" />
+
+  <!-- Subtle diagonal sunlight beams -->
+  <g opacity="0.12">
+    <polygon points="960,0 1240,0 780,840 520,840" fill="#FFFFFF" />
+    <polygon points="1320,0 1520,0 1120,840 940,840" fill="#FFFFFF" />
+  </g>
+
+  <!-- Soft atmospheric cloud layer (back) -->
+  <g opacity="0.35" filter="url(#softBlur)">
+    <ellipse cx="1220" cy="690" rx="340" ry="110" fill="#FFFFFF" />
+    <ellipse cx="940" cy="760" rx="280" ry="95" fill="#FFFFFF" />
+    <ellipse cx="1480" cy="590" rx="250" ry="90" fill="#FFFFFF" />
+    <ellipse cx="320" cy="800" rx="290" ry="75" fill="#FFFFFF" />
+  </g>
+
+  <!-- Sculpted daylight clouds (right & lower horizon, keeping left airy for headline) -->
+  <g filter="url(#cloudBlur)" opacity="0.65">
+    <circle cx="1490" cy="620" r="115" fill="url(#cloudFade)" />
+    <circle cx="1370" cy="665" r="130" fill="url(#cloudFade)" />
+    <circle cx="1235" cy="710" r="110" fill="url(#cloudFade)" />
+    <circle cx="1100" cy="760" r="95" fill="url(#cloudFade)" />
+    <circle cx="1560" cy="725" r="145" fill="url(#cloudFade)" />
+    <circle cx="960" cy="805" r="90" fill="url(#cloudFade)" />
+  </g>
+
+  <!-- Dynamic perspective athletic court plane on lower right -->
+  <g opacity="0.92">
+    <polygon points="790,840 1600,450 1600,840" fill="url(#courtSurface)" />
+    <!-- Crisp white court lines in perspective -->
+    <line x1="860" y1="840" x2="1600" y2="486" stroke="#FFFFFF" stroke-width="4" stroke-opacity="0.88" />
+    <line x1="1035" y1="840" x2="1600" y2="570" stroke="#FFFFFF" stroke-width="2.5" stroke-opacity="0.65" />
+    <line x1="1270" y1="840" x2="1600" y2="682" stroke="#FFFFFF" stroke-width="3" stroke-opacity="0.75" />
+    <line x1="1090" y1="696" x2="1520" y2="840" stroke="#FFFFFF" stroke-width="3" stroke-opacity="0.8" />
+    <line x1="1335" y1="578" x2="1600" y2="664" stroke="#FFFFFF" stroke-width="2.5" stroke-opacity="0.65" />
+  </g>
+
+  <!-- Stylized crisp net ribbon accent -->
+  <g opacity="0.85">
+    <line x1="1045" y1="680" x2="1585" y2="538" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" />
+    <line x1="1045" y1="712" x2="1585" y2="574" stroke="#FFFFFF" stroke-width="1.5" stroke-opacity="0.55" />
+    <line x1="1045" y1="696" x2="1585" y2="556" stroke="#FFFFFF" stroke-width="1.2" stroke-opacity="0.45" />
+    <line x1="1120" y1="660" x2="1120" y2="704" stroke="#FFFFFF" stroke-width="1.2" stroke-opacity="0.45" />
+    <line x1="1210" y1="636" x2="1210" y2="680" stroke="#FFFFFF" stroke-width="1.2" stroke-opacity="0.45" />
+    <line x1="1300" y1="612" x2="1300" y2="656" stroke="#FFFFFF" stroke-width="1.2" stroke-opacity="0.45" />
+    <line x1="1390" y1="588" x2="1390" y2="632" stroke="#FFFFFF" stroke-width="1.2" stroke-opacity="0.45" />
+    <line x1="1480" y1="564" x2="1480" y2="608" stroke="#FFFFFF" stroke-width="1.2" stroke-opacity="0.45" />
+  </g>
+
+  <!-- Kinetic sports trajectory arc with vibrant #EB2F33 red accent -->
+  <path d="M 880 510 Q 1140 165 1418 255" stroke="url(#redTrail)" stroke-width="5" stroke-linecap="round" fill="none" />
+  <path d="M 940 530 Q 1165 215 1408 274" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="6 10" stroke-opacity="0.55" fill="none" />
+
+  <!-- Glowing athletic ball/shuttle marker at peak -->
+  <g transform="translate(1420, 256)">
+    <circle r="34" fill="#EB2F33" fill-opacity="0.22" />
+    <circle r="20" fill="#EB2F33" />
+    <circle r="15" fill="#FFFFFF" fill-opacity="0.22" />
+    <path d="M -13 -6 C -4 -1, 4 -1, 13 -6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none" />
+    <path d="M -13 6 C -4 1, 4 1, 13 6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none" />
+  </g>
+
+  <!-- Subtle architectural stadium ring arcs in upper right -->
+  <circle cx="1440" cy="180" r="240" stroke="#FFFFFF" stroke-width="1.2" stroke-opacity="0.14" fill="none" />
+  <circle cx="1440" cy="180" r="340" stroke="#FFFFFF" stroke-width="1" stroke-opacity="0.09" fill="none" />
+</svg>
