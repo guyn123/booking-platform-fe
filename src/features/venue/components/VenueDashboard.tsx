@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError } from '@/api/Fetcher';
+import { VenuePricingPolicyPanel } from '@/features/pricing-policy/components/VenuePricingPolicyPanel';
 import { resourceApi } from '@/features/resource/api/resourceApi';
 import { VenueResourcesPanel } from '@/features/resource/components/VenueResourcesPanel';
 import { TenantResourceUsageResponse } from '@/features/resource/types';
@@ -20,7 +21,7 @@ import { OnboardingFlow } from './OnboardingFlow';
 import { OpeningHoursEditor } from './OpeningHoursEditor';
 import { VenueForm, VenueFormValues } from './VenueForm';
 
-type EditorTab = 'info' | 'hours' | 'resources';
+type EditorTab = 'info' | 'hours' | 'resources' | 'pricing-policy';
 
 export function VenueDashboard() {
   const user = useUserStore(state => state.user);
@@ -535,6 +536,19 @@ export function VenueDashboard() {
                 >
                   Sân / Phòng
                 </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'pricing-policy'}
+                  onClick={() => setActiveTab('pricing-policy')}
+                  className={`h-[38px] rounded-lg px-4 text-[13px] font-bold transition-all cursor-pointer ${
+                    activeTab === 'pricing-policy'
+                      ? 'bg-[#329DD2] text-white shadow-xs'
+                      : 'text-[#475569] hover:text-[#0F172A]'
+                  }`}
+                >
+                  Giá &amp; Chính sách
+                </button>
               </div>
 
               {activeTab === 'info' ? (
@@ -559,10 +573,15 @@ export function VenueDashboard() {
                   successMessage={hoursSuccess}
                   showSaveButton
                 />
-              ) : (
+              ) : activeTab === 'resources' ? (
                 <VenueResourcesPanel
                   venueId={selectedVenue.id}
                   onUsageUpdated={setResourceUsage}
+                />
+              ) : (
+                <VenuePricingPolicyPanel
+                  key={selectedVenue.id}
+                  venueId={selectedVenue.id}
                 />
               )}
             </div>
