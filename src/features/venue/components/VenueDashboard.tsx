@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError } from '@/api/Fetcher';
+import { resourceApi } from '@/features/resource/api/resourceApi';
+import { VenueResourcesPanel } from '@/features/resource/components/VenueResourcesPanel';
+import { TenantResourceUsageResponse } from '@/features/resource/types';
 import { useUserStore } from '@/stores/userStore';
 import { EAccountRole } from '@/types/common';
 import { tenantApi, venueApi } from '../api/venueApi';
@@ -17,13 +20,15 @@ import { OnboardingFlow } from './OnboardingFlow';
 import { OpeningHoursEditor } from './OpeningHoursEditor';
 import { VenueForm, VenueFormValues } from './VenueForm';
 
-type EditorTab = 'info' | 'hours';
+type EditorTab = 'info' | 'hours' | 'resources';
 
 export function VenueDashboard() {
   const user = useUserStore(state => state.user);
 
   const [tenant, setTenant] = useState<TenantResponse | null>(null);
   const [venues, setVenues] = useState<VenueResponse[]>([]);
+  const [resourceUsage, setResourceUsage] =
+    useState<TenantResourceUsageResponse | null>(null);
   const [selectedVenueId, setSelectedVenueId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<EditorTab>('info');
   const [isCreatingVenue, setIsCreatingVenue] = useState(false);
@@ -71,8 +76,12 @@ export function VenueDashboard() {
       setTenant(fetchedTenant);
 
       if (userRole === EAccountRole.OWNER) {
-        const fetchedVenues = await venueApi.listMyVenues();
+        const [fetchedVenues, fetchedUsage] = await Promise.all([
+          venueApi.listMyVenues(),
+          resourceApi.getUsage().catch(() => null),
+        ]);
         setVenues(fetchedVenues);
+        setResourceUsage(fetchedUsage);
         const firstVenue = fetchedVenues[0] ?? null;
         setSelectedVenueId(firstVenue?.id ?? null);
         if (firstVenue) {
@@ -313,6 +322,13 @@ export function VenueDashboard() {
             <span className="inline-flex items-center rounded-full bg-[#F1F5F9] px-3 py-1 text-[12px] font-semibold text-[#475569]">
               {venues.length} cơ sở đang quản lý
             </span>
+            {resourceUsage && (
+              <span className="inline-flex items-center rounded-full bg-[#ECFDF5] px-3 py-1 text-[12px] font-bold text-[#059669]">
+                {resourceUsage.maxResources == null
+                  ? `${resourceUsage.activeResources} sân/phòng đang mở`
+                  : `${resourceUsage.activeResources}/${resourceUsage.maxResources} sân/phòng đang mở`}
+              </span>
+            )}
           </div>
           <h1 className="mt-2.5 text-[22px] sm:text-[26px] font-extrabold tracking-[-0.02em] text-[#0F172A]">
             {tenant?.name}
@@ -506,6 +522,19 @@ export function VenueDashboard() {
                 >
                   Giờ mở cửa 7 ngày ({selectedVenue.openingHours.length}/7)
                 </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'resources'}
+                  onClick={() => setActiveTab('resources')}
+                  className={`h-[38px] rounded-lg px-4 text-[13px] font-bold transition-all cursor-pointer ${
+                    activeTab === 'resources'
+                      ? 'bg-[#329DD2] text-white shadow-xs'
+                      : 'text-[#475569] hover:text-[#0F172A]'
+                  }`}
+                >
+                  Sân / Phòng
+                </button>
               </div>
 
               {activeTab === 'info' ? (
@@ -516,7 +545,7 @@ export function VenueDashboard() {
                   onSubmitValues={handleUpdateVenue}
                   successMessage={venueSaveSuccess}
                 />
-              ) : (
+              ) : activeTab === 'hours' ? (
                 <OpeningHoursEditor
                   rows={hoursRows}
                   onChange={nextRows => {
@@ -529,6 +558,11 @@ export function VenueDashboard() {
                   errorMessage={hoursError}
                   successMessage={hoursSuccess}
                   showSaveButton
+                />
+              ) : (
+                <VenueResourcesPanel
+                  venueId={selectedVenue.id}
+                  onUsageUpdated={setResourceUsage}
                 />
               )}
             </div>
