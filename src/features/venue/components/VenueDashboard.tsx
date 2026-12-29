@@ -1,7 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { ApiError } from '@/api/Fetcher';
+import { operationsCalendarApi } from '@/features/operations-calendar/api/operationsCalendarApi';
+import { OperationsCalendarPanel } from '@/features/operations-calendar/components/OperationsCalendarPanel';
 import { VenuePricingPolicyPanel } from '@/features/pricing-policy/components/VenuePricingPolicyPanel';
 import { resourceApi } from '@/features/resource/api/resourceApi';
 import { VenueResourcesPanel } from '@/features/resource/components/VenueResourcesPanel';
@@ -21,7 +24,7 @@ import { OnboardingFlow } from './OnboardingFlow';
 import { OpeningHoursEditor } from './OpeningHoursEditor';
 import { VenueForm, VenueFormValues } from './VenueForm';
 
-type EditorTab = 'info' | 'hours' | 'resources' | 'pricing-policy';
+type EditorTab = 'schedule' | 'info' | 'hours' | 'resources' | 'pricing-policy';
 
 export function VenueDashboard() {
   const user = useUserStore(state => state.user);
@@ -31,7 +34,7 @@ export function VenueDashboard() {
   const [resourceUsage, setResourceUsage] =
     useState<TenantResourceUsageResponse | null>(null);
   const [selectedVenueId, setSelectedVenueId] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<EditorTab>('info');
+  const [activeTab, setActiveTab] = useState<EditorTab>('schedule');
   const [isCreatingVenue, setIsCreatingVenue] = useState(false);
 
   const [isLoading, setIsLoading] = useState(true);
@@ -59,6 +62,8 @@ export function VenueDashboard() {
   const userTenantId = user?.tenantId;
   const userRole = user?.role;
   const isOwner = userRole === EAccountRole.OWNER;
+  const isStaff = userRole === EAccountRole.STAFF;
+  const canOperateSchedule = isOwner || isStaff;
 
   const loadWorkspace = useCallback(async () => {
     if (!userId) {
@@ -88,6 +93,12 @@ export function VenueDashboard() {
         if (firstVenue) {
           setHoursRows(openingHoursToRows(firstVenue.openingHours));
         }
+      } else if (userRole === EAccountRole.STAFF) {
+        const fetchedVenues = await operationsCalendarApi.listManageableVenues();
+        setVenues(fetchedVenues);
+        setResourceUsage(null);
+        const firstVenue = fetchedVenues[0] ?? null;
+        setSelectedVenueId(firstVenue?.id ?? null);
       }
     } catch (error) {
       if (error instanceof ApiError && error.code === 'TENANT_NOT_FOUND') {
@@ -287,7 +298,7 @@ export function VenueDashboard() {
     return <OnboardingFlow onCompleted={loadWorkspace} />;
   }
 
-  if (!isOwner) {
+  if (!canOperateSchedule) {
     return (
       <div className="max-w-[960px] mx-auto px-5 sm:px-6 py-10">
         <div className="rounded-2xl bg-white border border-[#E2E8F0] shadow-xs p-6 sm:p-8">
@@ -299,7 +310,7 @@ export function VenueDashboard() {
           </h1>
           <p className="mt-2 text-[14px] leading-relaxed text-[#475569]">
             {tenant
-              ? `Đang thuộc tổ chức ${tenant.name} (gói ${tenant.planName}). Chỉ tài khoản Chủ cơ sở (OWNER) mới được cấu hình thông tin cơ sở và giờ mở cửa.`
+              ? `Đang thuộc tổ chức ${tenant.name} (gói ${tenant.planName}). Chỉ tài khoản Chủ cơ sở (OWNER) hoặc Nhân viên vận hành (STAFF) mới sử dụng màn hình này.`
               : 'Tài khoản hiện chưa gắn với tổ chức nào.'}
           </p>
         </div>
@@ -307,8 +318,26 @@ export function VenueDashboard() {
     );
   }
 
+  if (isStaff && venues.length === 0) {
+    return (
+      <div className="max-w-[960px] mx-auto px-5 sm:px-6 py-10">
+        <div className="rounded-2xl bg-white border border-[#E2E8F0] shadow-xs p-6 sm:p-8">
+          <span className="inline-flex rounded-full bg-[#EAF6FC] px-3 py-1 text-[12px] font-bold text-[#1E7EB0]">
+            Vận hành tại quầy · {tenant?.name ?? 'ĐặtChỗ'}
+          </span>
+          <h1 className="mt-3 text-[22px] font-extrabold text-[#0F172A]">
+            Chưa có cơ sở nào để vận hành
+          </h1>
+          <p className="mt-2 text-[14px] text-[#475569]">
+            Chủ cơ sở (OWNER) chưa khởi tạo cơ sở nào trong tổ chức của bạn. Vui lòng liên hệ quản lý để thiết lập cơ sở đầu tiên.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="max-w-[1200px] mx-auto px-5 sm:px-6 py-8 space-y-6">
+    <div className="max-w-[1280px] mx-auto px-5 sm:px-6 py-8 space-y-6">
       {/* Partner Summary Header Card */}
       <section className="rounded-2xl bg-white border border-[#E2E8F0] shadow-xs p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -336,29 +365,31 @@ export function VenueDashboard() {
           </h1>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setIsCreatingVenue(true);
-            setNewVenueHours(buildDefaultScheduleRows());
-            setNewVenueHoursError(null);
-            setVenueSaveSuccess(null);
-          }}
-          className="inline-flex h-[44px] items-center justify-center gap-2 rounded-xl bg-[#329DD2] hover:bg-[#1E7EB0] text-white px-5 text-[14px] font-bold shadow-sm shadow-[#329DD2]/25 transition-all hover:-translate-y-0.5 cursor-pointer"
-        >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path
-              d="M8 3.2V12.8M3.2 8H12.8"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-          </svg>
-          <span>Thêm cơ sở mới</span>
-        </button>
+        {isOwner && (
+          <button
+            type="button"
+            onClick={() => {
+              setIsCreatingVenue(true);
+              setNewVenueHours(buildDefaultScheduleRows());
+              setNewVenueHoursError(null);
+              setVenueSaveSuccess(null);
+            }}
+            className="inline-flex h-[44px] items-center justify-center gap-2 rounded-xl bg-[#329DD2] hover:bg-[#1E7EB0] text-white px-5 text-[14px] font-bold shadow-sm shadow-[#329DD2]/25 transition-all hover:-translate-y-0.5 cursor-pointer"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path
+                d="M8 3.2V12.8M3.2 8H12.8"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </svg>
+            <span>Thêm cơ sở mới</span>
+          </button>
+        )}
       </section>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[270px_minmax(0,1fr)] gap-6 items-start">
         {/* Venue List Sidebar */}
         <aside
           aria-label="Danh sách cơ sở"
@@ -415,8 +446,8 @@ export function VenueDashboard() {
         </aside>
 
         {/* Main Detail Editor Panel */}
-        <section className="rounded-2xl bg-white border border-[#E2E8F0] shadow-xs p-5 sm:p-7">
-          {isCreatingVenue ? (
+        <section className="min-w-0 rounded-2xl bg-white border border-[#E2E8F0] shadow-xs p-5 sm:p-7">
+          {isOwner && isCreatingVenue ? (
             <div>
               <span className="inline-flex rounded-full bg-[#EAF6FC] px-3 py-1 text-[11.5px] font-bold text-[#1E7EB0]">
                 Cơ sở mới
@@ -460,98 +491,135 @@ export function VenueDashboard() {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  {confirmDeleteId === selectedVenue.id ? (
-                    <>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link
+                    href={`/${selectedVenue.slug}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-[36px] items-center justify-center rounded-xl border border-[#329DD2]/40 bg-[#EAF6FC] hover:bg-[#D8EFFB] px-3.5 text-[12.5px] font-bold text-[#1E7EB0] transition-colors"
+                  >
+                    Mở trang đặt lịch ↗
+                  </Link>
+
+                  {isOwner &&
+                    (confirmDeleteId === selectedVenue.id ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteVenue(selectedVenue.id)}
+                          disabled={isDeleting}
+                          className="h-[36px] rounded-xl px-3.5 bg-[#DC2626] hover:bg-[#B91C1C] text-white text-[12.5px] font-bold transition-colors cursor-pointer disabled:opacity-60"
+                        >
+                          {isDeleting ? 'Đang xóa...' : 'Xác nhận xóa'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(null)}
+                          className="h-[36px] rounded-xl px-3.5 bg-white text-[#475569] border border-[#E2E8F0] hover:bg-[#F8FAFC] text-[12.5px] font-semibold transition-colors cursor-pointer"
+                        >
+                          Hủy
+                        </button>
+                      </>
+                    ) : (
                       <button
                         type="button"
-                        onClick={() => handleDeleteVenue(selectedVenue.id)}
-                        disabled={isDeleting}
-                        className="h-[36px] rounded-xl px-3.5 bg-[#DC2626] hover:bg-[#B91C1C] text-white text-[12.5px] font-bold transition-colors cursor-pointer disabled:opacity-60"
+                        onClick={() => setConfirmDeleteId(selectedVenue.id)}
+                        className="h-[36px] rounded-xl px-3.5 bg-white text-[#B91C1C] border border-[#FECACA] text-[12.5px] font-semibold hover:bg-[#FEF2F2] transition-colors cursor-pointer"
                       >
-                        {isDeleting ? 'Đang xóa...' : 'Xác nhận xóa'}
+                        Xóa cơ sở
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDeleteId(null)}
-                        className="h-[36px] rounded-xl px-3.5 bg-white text-[#475569] border border-[#E2E8F0] hover:bg-[#F8FAFC] text-[12.5px] font-semibold transition-colors cursor-pointer"
-                      >
-                        Hủy
-                      </button>
-                    </>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setConfirmDeleteId(selectedVenue.id)}
-                      className="h-[36px] rounded-xl px-3.5 bg-white text-[#B91C1C] border border-[#FECACA] text-[12.5px] font-semibold hover:bg-[#FEF2F2] transition-colors cursor-pointer"
-                    >
-                      Xóa cơ sở
-                    </button>
-                  )}
+                    ))}
                 </div>
               </div>
 
               {/* Pill Tab Switcher */}
-              <div
-                role="tablist"
-                aria-label="Cấu hình cơ sở"
-                className="inline-flex flex-wrap gap-1.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-1 mt-5 mb-6"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === 'info'}
-                  onClick={() => setActiveTab('info')}
-                  className={`h-[38px] rounded-lg px-4 text-[13px] font-bold transition-all cursor-pointer ${
-                    activeTab === 'info'
-                      ? 'bg-[#329DD2] text-white shadow-xs'
-                      : 'text-[#475569] hover:text-[#0F172A]'
-                  }`}
+              {isOwner ? (
+                <div
+                  role="tablist"
+                  aria-label="Cấu hình và vận hành cơ sở"
+                  className="inline-flex flex-wrap gap-1.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-1 mt-5 mb-6"
                 >
-                  Thông tin cơ sở
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === 'hours'}
-                  onClick={() => setActiveTab('hours')}
-                  className={`h-[38px] rounded-lg px-4 text-[13px] font-bold transition-all cursor-pointer ${
-                    activeTab === 'hours'
-                      ? 'bg-[#329DD2] text-white shadow-xs'
-                      : 'text-[#475569] hover:text-[#0F172A]'
-                  }`}
-                >
-                  Giờ mở cửa 7 ngày ({selectedVenue.openingHours.length}/7)
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === 'resources'}
-                  onClick={() => setActiveTab('resources')}
-                  className={`h-[38px] rounded-lg px-4 text-[13px] font-bold transition-all cursor-pointer ${
-                    activeTab === 'resources'
-                      ? 'bg-[#329DD2] text-white shadow-xs'
-                      : 'text-[#475569] hover:text-[#0F172A]'
-                  }`}
-                >
-                  Sân / Phòng
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === 'pricing-policy'}
-                  onClick={() => setActiveTab('pricing-policy')}
-                  className={`h-[38px] rounded-lg px-4 text-[13px] font-bold transition-all cursor-pointer ${
-                    activeTab === 'pricing-policy'
-                      ? 'bg-[#329DD2] text-white shadow-xs'
-                      : 'text-[#475569] hover:text-[#0F172A]'
-                  }`}
-                >
-                  Giá &amp; Chính sách
-                </button>
-              </div>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'schedule'}
+                    onClick={() => setActiveTab('schedule')}
+                    className={`h-[38px] rounded-lg px-4 text-[13px] font-bold transition-all cursor-pointer ${
+                      activeTab === 'schedule'
+                        ? 'bg-[#329DD2] text-white shadow-xs'
+                        : 'text-[#475569] hover:text-[#0F172A]'
+                    }`}
+                  >
+                    Lịch hôm nay
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'info'}
+                    onClick={() => setActiveTab('info')}
+                    className={`h-[38px] rounded-lg px-4 text-[13px] font-bold transition-all cursor-pointer ${
+                      activeTab === 'info'
+                        ? 'bg-[#329DD2] text-white shadow-xs'
+                        : 'text-[#475569] hover:text-[#0F172A]'
+                    }`}
+                  >
+                    Thông tin cơ sở
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'hours'}
+                    onClick={() => setActiveTab('hours')}
+                    className={`h-[38px] rounded-lg px-4 text-[13px] font-bold transition-all cursor-pointer ${
+                      activeTab === 'hours'
+                        ? 'bg-[#329DD2] text-white shadow-xs'
+                        : 'text-[#475569] hover:text-[#0F172A]'
+                    }`}
+                  >
+                    Giờ mở cửa 7 ngày ({selectedVenue.openingHours.length}/7)
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'resources'}
+                    onClick={() => setActiveTab('resources')}
+                    className={`h-[38px] rounded-lg px-4 text-[13px] font-bold transition-all cursor-pointer ${
+                      activeTab === 'resources'
+                        ? 'bg-[#329DD2] text-white shadow-xs'
+                        : 'text-[#475569] hover:text-[#0F172A]'
+                    }`}
+                  >
+                    Sân / Phòng
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'pricing-policy'}
+                    onClick={() => setActiveTab('pricing-policy')}
+                    className={`h-[38px] rounded-lg px-4 text-[13px] font-bold transition-all cursor-pointer ${
+                      activeTab === 'pricing-policy'
+                        ? 'bg-[#329DD2] text-white shadow-xs'
+                        : 'text-[#475569] hover:text-[#0F172A]'
+                    }`}
+                  >
+                    Giá &amp; Chính sách
+                  </button>
+                </div>
+              ) : (
+                <div className="mt-5 mb-4">
+                  <span className="inline-flex rounded-full bg-[#EAF6FC] px-3 py-1 text-[12px] font-bold text-[#1E7EB0]">
+                    Lịch vận hành tại quầy
+                  </span>
+                </div>
+              )}
 
-              {activeTab === 'info' ? (
+              {!isOwner || activeTab === 'schedule' ? (
+                <OperationsCalendarPanel
+                  key={selectedVenue.id}
+                  venueId={selectedVenue.id}
+                  timezone={selectedVenue.timezone}
+                />
+              ) : activeTab === 'info' ? (
                 <VenueForm
                   mode="edit"
                   initialVenue={selectedVenue}
