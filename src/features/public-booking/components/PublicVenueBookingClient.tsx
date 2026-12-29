@@ -6,8 +6,12 @@ import {
   formatVnd,
   toShortTime,
 } from '@/features/pricing-policy/utils/pricingHelpers';
-import { publicVenueClientApi } from '../api/publicVenueClientApi';
 import {
+  publicBookingClientApi,
+  publicVenueClientApi,
+} from '../api/publicVenueClientApi';
+import {
+  BookingHoldResponse,
   PublicVenueDetailResponse,
   VenueAvailabilityResponse,
 } from '../types';
@@ -18,6 +22,7 @@ import {
 } from '../utils/publicBookingHelpers';
 import { AvailabilitySlotGrid } from './AvailabilitySlotGrid';
 import { BookingSummaryCard } from './BookingSummaryCard';
+import { HoldCheckoutModal } from './HoldCheckoutModal';
 
 interface PublicVenueBookingClientProps {
   venue: PublicVenueDetailResponse;
@@ -47,6 +52,12 @@ export function PublicVenueBookingClient({
     initialAvailabilityError,
   );
   const [selectedSlotIndices, setSelectedSlotIndices] = useState<number[]>([]);
+  const [activeHold, setActiveHold] = useState<BookingHoldResponse | null>(
+    null,
+  );
+  const [isCreatingHold, setIsCreatingHold] = useState(false);
+  const [holdError, setHoldError] = useState<string | null>(null);
+  const [holdRequiresLogin, setHoldRequiresLogin] = useState(false);
 
   const requestSeqRef = useRef(0);
 
@@ -56,12 +67,16 @@ export function PublicVenueBookingClient({
   );
 
   const loadAvailability = useCallback(
-    async (dateToLoad: string) => {
+    async (dateToLoad: string, preserveHoldError = false) => {
       requestSeqRef.current += 1;
       const currentSeq = requestSeqRef.current;
 
       setSelectedDate(dateToLoad);
       setSelectedSlotIndices([]);
+      if (!preserveHoldError) {
+        setHoldError(null);
+        setHoldRequiresLogin(false);
+      }
       setIsLoadingAvailability(true);
       setAvailabilityError(null);
 
@@ -125,10 +140,14 @@ export function PublicVenueBookingClient({
   const handleSelectResource = (resourceId: string) => {
     setSelectedResourceId(resourceId);
     setSelectedSlotIndices([]);
+    setHoldError(null);
+    setHoldRequiresLogin(false);
   };
 
   const handleToggleSlot = (slotIndex: number) => {
     if (!activeResourceAvailability) return;
+    setHoldError(null);
+    setHoldRequiresLogin(false);
     setSelectedSlotIndices(prev =>
       toggleConsecutiveSlotSelection(
         activeResourceAvailability.slots,
@@ -136,6 +155,43 @@ export function PublicVenueBookingClient({
         slotIndex,
       ),
     );
+  };
+
+  const handleRequestHold = async (startTime: string, endTime: string) => {
+    if (!activeResourceAvailability) return;
+    setIsCreatingHold(true);
+    setHoldError(null);
+    setHoldRequiresLogin(false);
+
+    try {
+      const hold = await publicBookingClientApi.createHold({
+        resourceId: activeResourceAvailability.resourceId,
+        date: selectedDate,
+        startTime,
+        endTime,
+      });
+      setActiveHold(hold);
+      setSelectedSlotIndices([]);
+      loadAvailability(selectedDate);
+    } catch (error) {
+      if (error instanceof ApiError) {
+        if (error.code === 'SLOT_ALREADY_TAKEN') {
+          setHoldError(
+            'Khung giờ này vừa có người khác giữ chỗ. Lịch trống đã được làm mới, vui lòng chọn khung khác.',
+          );
+          loadAvailability(selectedDate, true);
+        } else if (error.status === 401 || error.code === 'UNAUTHORIZED') {
+          setHoldError(error.message);
+          setHoldRequiresLogin(true);
+        } else {
+          setHoldError(error.message);
+        }
+      } else {
+        setHoldError('Không thể giữ chỗ lúc này. Vui lòng thử lại.');
+      }
+    } finally {
+      setIsCreatingHold(false);
+    }
   };
 
   // Mobile sticky bar preview values
@@ -360,9 +416,32 @@ export function PublicVenueBookingClient({
           date={selectedDate}
           resource={activeResourceAvailability}
           selectedIndices={selectedSlotIndices}
-          onClearSelection={() => setSelectedSlotIndices([])}
+          isCreatingHold={isCreatingHold}
+          holdError={holdError}
+          holdRequiresLogin={holdRequiresLogin}
+          onRequestHold={handleRequestHold}
+          onClearSelection={() => {
+            setSelectedSlotIndices([]);
+            setHoldError(null);
+            setHoldRequiresLogin(false);
+          }}
         />
       </section>
+
+      {activeHold && (
+        <HoldCheckoutModal
+          hold={activeHold}
+          maxCapacity={activeResourceAvailability?.capacity ?? null}
+          onReleasedOrExpired={() => {
+            setActiveHold(null);
+            loadAvailability(selectedDate);
+          }}
+          onConfirmedClose={() => {
+            setActiveHold(null);
+            loadAvailability(selectedDate);
+          }}
+        />
+      )}
 
       {/* Mobile Sticky Summary Bar */}
       {mobileSelectedSlots.length > 0 && (

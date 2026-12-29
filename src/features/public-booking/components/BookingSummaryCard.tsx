@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { ApiError } from '@/api/Fetcher';
 import {
   formatVnd,
@@ -18,6 +19,10 @@ interface BookingSummaryCardProps {
   date: string;
   resource: ResourceAvailabilityResponse | null;
   selectedIndices: number[];
+  isCreatingHold: boolean;
+  holdError: string | null;
+  holdRequiresLogin: boolean;
+  onRequestHold: (startTime: string, endTime: string) => void;
   onClearSelection: () => void;
 }
 
@@ -26,12 +31,15 @@ export function BookingSummaryCard({
   date,
   resource,
   selectedIndices,
+  isCreatingHold,
+  holdError,
+  holdRequiresLogin,
+  onRequestHold,
   onClearSelection,
 }: BookingSummaryCardProps) {
   const [quote, setQuote] = useState<PublicPriceQuoteResponse | null>(null);
   const [isQuoting, setIsQuoting] = useState(false);
   const [quoteError, setQuoteError] = useState<string | null>(null);
-  const [holdPreviewAck, setHoldPreviewAck] = useState(false);
 
   const sortedIndices = [...selectedIndices].sort((a, b) => a - b);
   const selectedSlots = resource
@@ -47,7 +55,6 @@ export function BookingSummaryCard({
   const resourceId = resource?.resourceId ?? null;
 
   useEffect(() => {
-    setHoldPreviewAck(false);
     if (!resourceId || !startTime || !endTime) {
       setQuote(null);
       setQuoteError(null);
@@ -150,6 +157,23 @@ export function BookingSummaryCard({
           </button>
         )}
       </div>
+
+      {holdError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-3 text-[12.5px] font-semibold text-[#B91C1C] space-y-2"
+        >
+          <p>{holdError}</p>
+          {holdRequiresLogin && (
+            <Link
+              href={`/login?next=/${encodeURIComponent(slug)}`}
+              className="inline-flex h-[34px] items-center justify-center rounded-lg bg-[#329DD2] hover:bg-[#1E7EB0] px-3.5 text-[12px] font-bold text-white transition-colors"
+            >
+              Đăng nhập để tiếp tục
+            </Link>
+          )}
+        </div>
+      )}
 
       {selectedSlots.length === 0 ? (
         <div className="rounded-xl bg-[#F8FAFC] border border-dashed border-[#CBD5E1] p-5 text-center space-y-1.5">
@@ -262,22 +286,25 @@ export function BookingSummaryCard({
             </div>
           )}
 
-          {holdPreviewAck && !durationPolicyError && (
-            <div
-              role="status"
-              className="rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] px-3.5 py-3 text-[12.5px] font-semibold text-[#059669]"
-            >
-              Khung giờ {startTime} – {endTime} ({formatVnd(priceTotal)}) đã hợp lệ và sẵn sàng giữ chỗ {policy?.holdMinutes ?? 10} phút. Luồng khóa chỗ &amp; cấp mã check-in sẽ kích hoạt ở Sprint 3.
-            </div>
-          )}
-
           <button
             type="button"
-            disabled={Boolean(durationPolicyError) || isQuoting}
-            onClick={() => setHoldPreviewAck(true)}
+            disabled={
+              Boolean(durationPolicyError) ||
+              isQuoting ||
+              isCreatingHold ||
+              !startTime ||
+              !endTime
+            }
+            onClick={() => {
+              if (startTime && endTime) {
+                onRequestHold(startTime, endTime);
+              }
+            }}
             className="w-full h-[46px] rounded-xl bg-[#EB2F33] hover:bg-[#D12024] text-[14px] font-bold text-white shadow-md shadow-[#EB2F33]/25 transition-all hover:-translate-y-0.5 cursor-pointer disabled:opacity-55 disabled:hover:translate-y-0 disabled:cursor-not-allowed"
           >
-            Giữ chỗ trong {policy?.holdMinutes ?? 10} phút
+            {isCreatingHold
+              ? 'Đang giữ chỗ...'
+              : `Giữ chỗ trong ${policy?.holdMinutes ?? 10} phút`}
           </button>
         </div>
       )}
