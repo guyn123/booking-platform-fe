@@ -121,6 +121,35 @@ export function formatAttributeValue(value: unknown): string {
   return String(value);
 }
 
+export function formatInstantVietnam(
+  isoInstant: string | null | undefined,
+  timeZone = 'Asia/Ho_Chi_Minh',
+): string {
+  if (!isoInstant) return '';
+  const date = new Date(isoInstant);
+  if (Number.isNaN(date.getTime())) return isoInstant;
+  try {
+    return new Intl.DateTimeFormat('vi-VN', {
+      timeZone,
+      hour: '2-digit',
+      minute: '2-digit',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour12: false,
+    }).format(date);
+  } catch {
+    return date.toLocaleString('vi-VN');
+  }
+}
+
+export function formatCountdownSeconds(totalSeconds: number): string {
+  const safe = Math.max(0, Math.floor(totalSeconds));
+  const mins = Math.floor(safe / 60);
+  const secs = safe % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
 /**
  * Selects or adjusts a contiguous range of bookable slots.
  * Clicking an adjacent or span-able bookable slot extends the contiguous block;

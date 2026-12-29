@@ -2,6 +2,7 @@ import { cache } from 'react';
 import Config from '@/config';
 import { ApiResponse } from '@/types/common';
 import {
+  PublicBookingDetailResponse,
   PublicVenueDetailResponse,
   VenueAvailabilityResponse,
 } from '../types';
@@ -67,3 +68,12 @@ export function fetchPublicVenueAvailabilityServer(
     `/public/venues/${encodeURIComponent(slug)}/availability?${query}`,
   );
 }
+
+export const fetchPublicBookingByManageTokenServer = cache(
+  (
+    manageToken: string,
+  ): Promise<ServerFetchResult<PublicBookingDetailResponse>> =>
+    fetchPublicJson<PublicBookingDetailResponse>(
+      `/public/bookings/manage/${encodeURIComponent(manageToken)}`,
+    ),
+);
