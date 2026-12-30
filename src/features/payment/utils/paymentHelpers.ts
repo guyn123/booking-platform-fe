@@ -16,6 +16,13 @@ export function getBookingPaymentStatusMeta(
   status?: BookingPaymentStatus | null,
 ): PaymentStatusBadgeMeta {
   switch ((status ?? 'UNPAID').toUpperCase()) {
+    case 'NOT_REQUIRED':
+      return {
+        label: 'Miễn phí',
+        shortLabel: 'Miễn phí',
+        badgeClass: 'bg-[#F1F5F9] text-[#475569] border-[#CBD5E1]',
+        dotClass: 'bg-[#64748B]',
+      };
     case 'PAID':
       return {
         label: 'Đã thanh toán đủ',

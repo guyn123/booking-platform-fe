@@ -91,11 +91,19 @@ export function HoldCheckoutModal({
   const [selectedPayKind, setSelectedPayKind] = useState<'DEPOSIT' | 'FULL'>(
     hold.depositRequired > 0 ? 'DEPOSIT' : 'FULL',
   );
+  const [forcedDepositAmount, setForcedDepositAmount] = useState<number | null>(
+    null,
+  );
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isBlockedByVenue, setIsBlockedByVenue] = useState(false);
   const [isReleasing, setIsReleasing] = useState(false);
 
-  const requiresDeposit = hold.depositRequired > 0;
+  const effectiveDepositRequired = forcedDepositAmount ?? hold.depositRequired;
+  const effectiveDepositPercent =
+    forcedDepositAmount != null && hold.priceTotal > 0
+      ? Math.round((forcedDepositAmount / hold.priceTotal) * 100)
+      : hold.depositPercent;
+  const requiresDeposit = effectiveDepositRequired > 0;
   const isExpired = !confirmedResult && remainingSeconds <= 0;
 
   useEffect(() => {
@@ -202,6 +210,8 @@ export function HoldCheckoutModal({
               note: values.note.trim() || undefined,
             },
           );
+          setForcedDepositAmount(forcedPayment.amount);
+          setSelectedPayKind('DEPOSIT');
           setActivePayment(forcedPayment);
           return;
         } catch (payErr) {
@@ -356,8 +366,8 @@ export function HoldCheckoutModal({
                     {formatVnd(hold.priceTotal)}
                   </p>
                   <p className="text-[12px] font-semibold text-[#1E7EB0]">
-                    {hold.depositRequired > 0
-                      ? `Cọc ${hold.depositPercent}%: ${formatVnd(hold.depositRequired)}`
+                    {effectiveDepositRequired > 0
+                      ? `Cọc ${effectiveDepositPercent}%: ${formatVnd(effectiveDepositRequired)}`
                       : 'Miễn cọc (0đ)'}
                   </p>
                 </div>
@@ -567,17 +577,17 @@ export function HoldCheckoutModal({
                           }`}
                         >
                           <p className="text-[13px] font-extrabold text-[#0F172A]">
-                            Đặt cọc {hold.depositPercent}%
+                            Đặt cọc {effectiveDepositPercent}%
                           </p>
                           <p className="text-[14px] font-extrabold text-[#1E7EB0]">
-                            {formatVnd(hold.depositRequired)}
+                            {formatVnd(effectiveDepositRequired)}
                           </p>
                           <p className="text-[11.5px] text-[#64748B]">
                             Phần còn lại thanh toán tại sân
                           </p>
                         </button>
 
-                        {hold.depositRequired < hold.priceTotal && (
+                        {effectiveDepositRequired < hold.priceTotal && (
                           <button
                             type="button"
                             onClick={() => setSelectedPayKind('FULL')}
@@ -627,7 +637,7 @@ export function HoldCheckoutModal({
                           ? `Tiếp tục thanh toán VietQR · ${formatVnd(
                               selectedPayKind === 'FULL'
                                 ? hold.priceTotal
-                                : hold.depositRequired,
+                                : effectiveDepositRequired,
                             )}`
                           : `Xác nhận đặt chỗ · ${formatVnd(hold.priceTotal)}`}
                     </button>

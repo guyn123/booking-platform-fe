@@ -129,6 +129,15 @@ export function getBookingVisualMeta(
         'bg-[#FEF2F2]/90 border-[#FCA5A5] text-[#991B1B] hover:bg-[#FEE2E2]',
     };
   }
+  if (booking.status === 'NO_SHOW') {
+    return {
+      label: 'Vắng mặt',
+      badgeClass: 'bg-[#F1F5F9] text-[#334155] border-[#CBD5E1]',
+      dotClass: 'bg-[#475569]',
+      blockClass:
+        'bg-[#F1F5F9] border-[#94A3B8] text-[#1E293B] hover:bg-[#E2E8F0]',
+    };
+  }
   if (booking.status === 'COMPLETED') {
     return {
       label: 'Hoàn tất',

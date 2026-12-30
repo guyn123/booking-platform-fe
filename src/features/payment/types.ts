@@ -7,6 +7,7 @@ export type PaymentMethod = 'CASH' | 'VIETQR' | 'VNPAY';
 export type PaymentStatus = 'PENDING' | 'SUCCEEDED' | 'FAILED' | 'CANCELLED';
 
 export type BookingPaymentStatus =
+  | 'NOT_REQUIRED'
   | 'UNPAID'
   | 'PARTIAL'
   | 'DEPOSIT_PAID'

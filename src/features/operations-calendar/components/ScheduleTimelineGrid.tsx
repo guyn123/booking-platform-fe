@@ -35,6 +35,7 @@ const STATUS_LEGEND = [
   { label: 'Đã check-in', dot: 'bg-[#10B981]' },
   { label: 'Đang giữ chỗ', dot: 'bg-[#F59E0B]' },
   { label: 'Hoàn tất', dot: 'bg-[#14B8A6]' },
+  { label: 'Vắng mặt', dot: 'bg-[#475569]' },
   { label: 'Đã hủy', dot: 'bg-[#DC2626]' },
 ];
 
