@@ -1,6 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { BookingPaymentSection } from '@/features/payment/components/BookingPaymentSection';
+import { PaymentStatusBadge } from '@/features/payment/components/PaymentStatusBadge';
+import { BookingPaymentOverviewResponse } from '@/features/payment/types';
 import {
   formatVnd,
   toShortTime,
@@ -116,7 +119,7 @@ export function BookingDetailModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-[560px] rounded-2xl bg-white border border-[#E2E8F0] shadow-xl overflow-hidden my-auto">
+      <div className="w-full max-w-[660px] max-h-[90vh] overflow-y-auto rounded-2xl bg-white border border-[#E2E8F0] shadow-xl my-auto">
         {/* Header */}
         <div className="px-5 sm:px-6 py-4 border-b border-[#E2E8F0] flex items-start justify-between gap-3">
           <div>
@@ -130,6 +133,7 @@ export function BookingDetailModal({
                 />
                 {visual.label}
               </span>
+              <PaymentStatusBadge status={booking.paymentStatus} />
               <span className="inline-flex rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[11.5px] font-bold text-[#475569]">
                 {booking.source === 'STAFF' ? 'Đặt tại quầy' : 'Đặt online'}
               </span>
@@ -288,6 +292,28 @@ export function BookingDetailModal({
               </p>
             )}
           </div>
+
+          {/* Payment Management & Counter Reconciliation */}
+          <BookingPaymentSection
+            bookingId={booking.id}
+            bookingStatus={booking.status}
+            timezone={timezone}
+            onPaymentChanged={(
+              overview: BookingPaymentOverviewResponse,
+              message: string,
+            ) => {
+              onUpdated(
+                {
+                  ...booking,
+                  status: overview.bookingStatus,
+                  confirmedAt: overview.confirmedAt ?? booking.confirmedAt,
+                  netPaid: overview.netPaid,
+                  paymentStatus: overview.paymentStatus,
+                },
+                message,
+              );
+            }}
+          />
 
           {/* Expandable Cancel Confirmation Box */}
           {showCancelForm && canCancel && (

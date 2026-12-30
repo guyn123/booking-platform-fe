@@ -213,6 +213,8 @@ export interface PublicBookingDetailResponse {
   note: string | null;
   priceTotal: number;
   depositRequired: number;
+  netPaid?: number;
+  paymentStatus?: string;
   priceBreakdown: Array<{
     ruleId?: string;
     ruleName?: string;

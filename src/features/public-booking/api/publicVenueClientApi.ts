@@ -71,6 +71,16 @@ export const publicBookingClientApi = {
       OPTIONAL_AUTH_PUBLIC_OPTIONS,
     ),
 
+  claimConfirmedTicket: (bookingId: string, holdToken: string) =>
+    fetcher<BookingConfirmResponse>(
+      {
+        url: `/public/bookings/${encodeURIComponent(bookingId)}/claim-ticket`,
+        method: 'POST',
+        data: { holdToken },
+      },
+      OPTIONAL_AUTH_PUBLIC_OPTIONS,
+    ),
+
   releaseHold: (bookingId: string, holdToken: string) =>
     fetcher<null>(
       {

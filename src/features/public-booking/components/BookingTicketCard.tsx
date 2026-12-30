@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import QRCode from 'antd/es/qr-code';
+import { PaymentStatusBadge } from '@/features/payment/components/PaymentStatusBadge';
 import {
   formatVnd,
   toShortTime,
@@ -208,9 +209,14 @@ export function BookingTicketCard({
 
           {/* Price Breakdown */}
           <div className="rounded-xl border border-[#E2E8F0] p-4 space-y-2.5">
-            <p className="text-[11.5px] font-bold uppercase tracking-wider text-[#64748B]">
-              Chi tiết thanh toán
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-[11.5px] font-bold uppercase tracking-wider text-[#64748B]">
+                Chi tiết thanh toán
+              </p>
+              {booking.paymentStatus && (
+                <PaymentStatusBadge status={booking.paymentStatus} />
+              )}
+            </div>
 
             {booking.priceBreakdown.length > 0 && (
               <ul className="divide-y divide-[#E2E8F0] text-[13px]">
@@ -248,10 +254,26 @@ export function BookingTicketCard({
                 <span className="text-[#475569]">Tiền cọc áp dụng</span>
                 <span className="font-bold text-[#1E7EB0]">
                   {booking.depositRequired > 0
-                    ? `${formatVnd(booking.depositRequired)} (thanh toán theo hướng dẫn chủ sân)`
+                    ? formatVnd(booking.depositRequired)
                     : 'Miễn cọc (0đ)'}
                 </span>
               </div>
+              {booking.netPaid != null && (
+                <>
+                  <div className="flex items-center justify-between text-[13px]">
+                    <span className="text-[#475569]">Đã thanh toán</span>
+                    <span className="font-bold text-[#059669]">
+                      {formatVnd(booking.netPaid)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-[13px]">
+                    <span className="text-[#475569]">Còn thanh toán tại sân</span>
+                    <span className="font-extrabold text-[#0F172A]">
+                      {formatVnd(Math.max(0, booking.priceTotal - booking.netPaid))}
+                    </span>
+                  </div>
+                </>
+              )}
             </div>
           </div>
 

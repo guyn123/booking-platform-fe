@@ -5,6 +5,9 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { ApiError } from '@/api/Fetcher';
+import { publicPaymentApi } from '@/features/payment/api/paymentApi';
+import { VietQrPaymentStep } from '@/features/payment/components/VietQrPaymentStep';
+import { PaymentResponse } from '@/features/payment/types';
 import {
   formatVnd,
   toShortTime,
@@ -82,9 +85,16 @@ export function HoldCheckoutModal({
   );
   const [confirmedResult, setConfirmedResult] =
     useState<BookingConfirmResponse | null>(null);
+  const [activePayment, setActivePayment] = useState<PaymentResponse | null>(
+    null,
+  );
+  const [selectedPayKind, setSelectedPayKind] = useState<'DEPOSIT' | 'FULL'>(
+    hold.depositRequired > 0 ? 'DEPOSIT' : 'FULL',
+  );
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isReleasing, setIsReleasing] = useState(false);
 
+  const requiresDeposit = hold.depositRequired > 0;
   const isExpired = !confirmedResult && remainingSeconds <= 0;
 
   useEffect(() => {
@@ -138,15 +148,32 @@ export function HoldCheckoutModal({
     }
 
     try {
-      const response = await publicBookingClientApi.confirmBooking(hold.id, {
-        holdToken: hold.holdToken,
-        guestName: values.guestName.trim(),
-        guestPhone: values.guestPhone.trim(),
-        guestEmail: values.guestEmail.trim() || undefined,
-        participants: parsedParticipants,
-        note: values.note.trim() || undefined,
-      });
-      setConfirmedResult(response);
+      if (requiresDeposit) {
+        const payment = await publicPaymentApi.initializePublicPayment(
+          hold.id,
+          {
+            holdToken: hold.holdToken,
+            method: 'VIETQR',
+            kind: selectedPayKind,
+            guestName: values.guestName.trim(),
+            guestPhone: values.guestPhone.trim(),
+            guestEmail: values.guestEmail.trim() || undefined,
+            participants: parsedParticipants,
+            note: values.note.trim() || undefined,
+          },
+        );
+        setActivePayment(payment);
+      } else {
+        const response = await publicBookingClientApi.confirmBooking(hold.id, {
+          holdToken: hold.holdToken,
+          guestName: values.guestName.trim(),
+          guestPhone: values.guestPhone.trim(),
+          guestEmail: values.guestEmail.trim() || undefined,
+          participants: parsedParticipants,
+          note: values.note.trim() || undefined,
+        });
+        setConfirmedResult(response);
+      }
     } catch (error) {
       if (error instanceof ApiError && error.code === 'HOLD_EXPIRED') {
         setRemainingSeconds(0);
@@ -154,7 +181,9 @@ export function HoldCheckoutModal({
       setSubmitError(
         error instanceof ApiError
           ? error.message
-          : 'Không thể xác nhận đặt chỗ lúc này. Vui lòng thử lại.',
+          : requiresDeposit
+            ? 'Không thể khởi tạo mã thanh toán VietQR lúc này. Vui lòng thử lại.'
+            : 'Không thể xác nhận đặt chỗ lúc này. Vui lòng thử lại.',
       );
     }
   };
@@ -318,6 +347,20 @@ export function HoldCheckoutModal({
                     Quay lại chọn khung giờ
                   </button>
                 </div>
+              ) : activePayment ? (
+                <VietQrPaymentStep
+                  bookingId={hold.id}
+                  holdToken={hold.holdToken}
+                  payment={activePayment}
+                  isExpired={isExpired}
+                  isReleasing={isReleasing}
+                  onConfirmed={result => {
+                    setActivePayment(null);
+                    setConfirmedResult(result);
+                  }}
+                  onBackToContact={() => setActivePayment(null)}
+                  onReleaseAndClose={() => void handleReleaseAndClose()}
+                />
               ) : (
                 <form
                   onSubmit={handleSubmit(handleConfirm)}
@@ -453,6 +496,57 @@ export function HoldCheckoutModal({
                     />
                   </div>
 
+                  {requiresDeposit && (
+                    <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-3.5 space-y-2.5">
+                      <p className="text-[12.5px] font-bold text-[#0F172A]">
+                        Chọn mức thanh toán qua VietQR
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedPayKind('DEPOSIT')}
+                          className={`rounded-xl border p-3 text-left transition-all cursor-pointer ${
+                            selectedPayKind === 'DEPOSIT'
+                              ? 'border-[#329DD2] bg-[#EAF6FC]/80 shadow-2xs'
+                              : 'border-[#CBD5E1] bg-white hover:border-[#329DD2]/60'
+                          }`}
+                        >
+                          <p className="text-[13px] font-extrabold text-[#0F172A]">
+                            Đặt cọc {hold.depositPercent}%
+                          </p>
+                          <p className="text-[14px] font-extrabold text-[#1E7EB0]">
+                            {formatVnd(hold.depositRequired)}
+                          </p>
+                          <p className="text-[11.5px] text-[#64748B]">
+                            Phần còn lại thanh toán tại sân
+                          </p>
+                        </button>
+
+                        {hold.depositRequired < hold.priceTotal && (
+                          <button
+                            type="button"
+                            onClick={() => setSelectedPayKind('FULL')}
+                            className={`rounded-xl border p-3 text-left transition-all cursor-pointer ${
+                              selectedPayKind === 'FULL'
+                                ? 'border-[#329DD2] bg-[#EAF6FC]/80 shadow-2xs'
+                                : 'border-[#CBD5E1] bg-white hover:border-[#329DD2]/60'
+                            }`}
+                          >
+                            <p className="text-[13px] font-extrabold text-[#0F172A]">
+                              Thanh toán toàn bộ 100%
+                            </p>
+                            <p className="text-[14px] font-extrabold text-[#1E7EB0]">
+                              {formatVnd(hold.priceTotal)}
+                            </p>
+                            <p className="text-[11.5px] text-[#64748B]">
+                              Không cần thanh toán thêm tại quầy
+                            </p>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
                   <div className="pt-3 border-t border-[#E2E8F0] flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
                     <button
                       type="button"
@@ -471,8 +565,16 @@ export function HoldCheckoutModal({
                       className="h-[46px] rounded-xl bg-[#EB2F33] hover:bg-[#D12024] px-6 text-[14px] font-bold text-white shadow-md shadow-[#EB2F33]/25 transition-colors cursor-pointer disabled:opacity-60"
                     >
                       {isSubmitting
-                        ? 'Đang xác nhận...'
-                        : `Xác nhận đặt chỗ · ${formatVnd(hold.priceTotal)}`}
+                        ? requiresDeposit
+                          ? 'Đang tạo mã VietQR...'
+                          : 'Đang xác nhận...'
+                        : requiresDeposit
+                          ? `Tiếp tục thanh toán VietQR · ${formatVnd(
+                              selectedPayKind === 'FULL'
+                                ? hold.priceTotal
+                                : hold.depositRequired,
+                            )}`
+                          : `Xác nhận đặt chỗ · ${formatVnd(hold.priceTotal)}`}
                     </button>
                   </div>
                 </form>

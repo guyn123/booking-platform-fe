@@ -37,6 +37,11 @@ export interface VenueResponse {
   contactEmail: string | null;
   timezone: string;
   status: VenueStatus;
+  bankBin?: string | null;
+  bankShortName?: string | null;
+  bankAccountNo?: string | null;
+  bankAccountName?: string | null;
+  bankConfigured?: boolean;
   version: number;
   openingHours: OpeningHoursItem[];
   createdAt: string;
