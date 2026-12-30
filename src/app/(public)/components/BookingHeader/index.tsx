@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import BookingBrandMark from "@/components/common/BookingBrandMark";
+import { PublicHeaderAuthActions } from "@/features/auth/components/PublicHeaderAuthActions";
 import "./index.scss";
 
 const NAV_LINKS = [
@@ -74,23 +75,7 @@ export default function BookingHeader() {
         </nav>
 
         <div className="hidden lg:flex items-center gap-3">
-          <Link
-            href="/login"
-            className={clsx(
-              "inline-flex h-[42px] items-center justify-center rounded-xl px-4 text-[14px] font-semibold transition-colors",
-              showLightHeader
-                ? "text-[#0F172A] hover:bg-[#F1F5F9]"
-                : "text-white hover:bg-white/15",
-            )}
-          >
-            Đăng nhập
-          </Link>
-          <Link
-            href="/register"
-            className="inline-flex h-[42px] items-center justify-center rounded-xl bg-[#EB2F33] hover:bg-[#D12024] px-5 text-[14px] font-bold text-white shadow-sm shadow-[#EB2F33]/25 transition-all hover:-translate-y-[1px]"
-          >
-            Mở trang đặt lịch
-          </Link>
+          <PublicHeaderAuthActions tone={showLightHeader ? "dark" : "light"} />
         </div>
 
         <button
@@ -146,20 +131,10 @@ export default function BookingHeader() {
             ))}
           </ul>
           <div className="grid grid-cols-2 gap-3 pt-4">
-            <Link
-              href="/login"
-              onClick={() => setMobileMenuOpen(false)}
-              className="inline-flex h-[44px] items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-[14px] font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
-            >
-              Đăng nhập
-            </Link>
-            <Link
-              href="/register"
-              onClick={() => setMobileMenuOpen(false)}
-              className="inline-flex h-[44px] items-center justify-center rounded-xl bg-[#EB2F33] hover:bg-[#D12024] text-[14px] font-bold text-white"
-            >
-              Mở trang đặt lịch
-            </Link>
+            <PublicHeaderAuthActions
+              tone="dark"
+              onNavigate={() => setMobileMenuOpen(false)}
+            />
           </div>
         </div>
       )}
