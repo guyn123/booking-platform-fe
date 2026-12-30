@@ -1,11 +1,13 @@
 'use client';
 
 import { useCallback, useMemo, useRef, useState } from 'react';
+import Image from 'next/image';
 import { ApiError } from '@/api/Fetcher';
 import {
   formatVnd,
   toShortTime,
 } from '@/features/pricing-policy/utils/pricingHelpers';
+import { resolvePublicImageUrl } from '@/features/venue-images/utils/imageUrl';
 import {
   publicBookingClientApi,
   publicVenueClientApi,
@@ -334,6 +336,8 @@ export function PublicVenueBookingClient({
                 ? availResource.slots.filter(s => s.bookable).length
                 : null;
 
+              const courtThumb = resource.images?.[0];
+
               return (
                 <button
                   key={resource.id}
@@ -346,6 +350,18 @@ export function PublicVenueBookingClient({
                       : 'border-[#E2E8F0] bg-white hover:border-[#329DD2]/60 hover:bg-[#F8FAFC]'
                   }`}
                 >
+                  {courtThumb && (
+                    <div className="relative aspect-[16/9] w-full mb-2.5 overflow-hidden rounded-lg bg-[#E2E8F0]">
+                      <Image
+                        src={resolvePublicImageUrl(courtThumb.url)}
+                        alt={courtThumb.altText || resource.name}
+                        fill
+                        unoptimized
+                        sizes="(max-width: 768px) 100vw, 25vw"
+                        className="object-cover"
+                      />
+                    </div>
+                  )}
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-extrabold text-[14.5px] text-[#0F172A] truncate">
                       {resource.name}

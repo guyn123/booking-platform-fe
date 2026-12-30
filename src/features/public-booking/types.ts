@@ -3,6 +3,7 @@ import {
   PriceCalculationResult,
 } from '@/features/pricing-policy/types';
 import { ResourceCategory } from '@/features/resource/types';
+import { VenueImageResponse } from '@/features/venue-images/types';
 import { OpeningHoursItem } from '@/features/venue/types';
 
 export type AvailabilitySlotStatus =
@@ -50,6 +51,7 @@ export interface PublicResourceResponse {
   sortOrder: number;
   minPricePerHour: number | null;
   maxPricePerHour: number | null;
+  images?: VenueImageResponse[];
 }
 
 export interface PublicVenueDetailResponse {
@@ -69,6 +71,7 @@ export interface PublicVenueDetailResponse {
   openingHours: OpeningHoursItem[];
   resourceTypes: PublicResourceTypeSummary[];
   resources: PublicResourceResponse[];
+  images?: VenueImageResponse[];
   minPricePerHour: number | null;
   maxPricePerHour: number | null;
 }

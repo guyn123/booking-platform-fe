@@ -180,17 +180,20 @@ export const apiClient = axios.create({
 
 apiClient.interceptors.request.use(config => {
   const retryableConfig = config as RetryableRequestConfig;
-  if (retryableConfig.withAuth === false) {
-    return config;
+  const headers = AxiosHeaders.from(config.headers);
+
+  if (config.data instanceof FormData) {
+    headers.delete('Content-Type');
   }
 
-  const accessToken = useTokenStore.getState().accessToken;
-  if (accessToken) {
-    const headers = AxiosHeaders.from(config.headers);
-    headers.set('Authorization', `Bearer ${accessToken}`);
-    config.headers = headers;
+  if (retryableConfig.withAuth !== false) {
+    const accessToken = useTokenStore.getState().accessToken;
+    if (accessToken) {
+      headers.set('Authorization', `Bearer ${accessToken}`);
+    }
   }
 
+  config.headers = headers;
   return config;
 });
 
