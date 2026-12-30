@@ -37,6 +37,11 @@ export function VietQrPaymentStep({
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const claimingRef = useRef(false);
+  const onConfirmedRef = useRef(onConfirmed);
+
+  useEffect(() => {
+    onConfirmedRef.current = onConfirmed;
+  }, [onConfirmed]);
 
   const checkPaymentStatus = useCallback(
     async (manual = false) => {
@@ -62,7 +67,7 @@ export function VietQrPaymentStep({
             bookingId,
             holdToken,
           );
-          onConfirmed(claimed);
+          onConfirmedRef.current(claimed);
           return;
         }
         if (manual) {
@@ -84,7 +89,7 @@ export function VietQrPaymentStep({
         }
       }
     },
-    [bookingId, holdToken, isExpired, onConfirmed],
+    [bookingId, holdToken, isExpired],
   );
 
   useEffect(() => {
