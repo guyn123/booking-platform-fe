@@ -13,6 +13,7 @@ import { resourceApi } from '@/features/resource/api/resourceApi';
 import { VenueResourcesPanel } from '@/features/resource/components/VenueResourcesPanel';
 import { TenantResourceUsageResponse } from '@/features/resource/types';
 import { StaffManagementPanel } from '@/features/staff/components/StaffManagementPanel';
+import { VenueImagesPanel } from '@/features/venue-images/components/VenueImagesPanel';
 import { useUserStore } from '@/stores/userStore';
 import { EAccountRole } from '@/types/common';
 import { tenantApi, venueApi } from '../api/venueApi';
@@ -36,6 +37,7 @@ type EditorTab =
   | 'resources'
   | 'pricing-policy'
   | 'payment'
+  | 'images'
   | 'staff';
 
 export function VenueDashboard() {
@@ -675,6 +677,19 @@ export function VenueDashboard() {
                   <button
                     type="button"
                     role="tab"
+                    aria-selected={activeTab === 'images'}
+                    onClick={() => setActiveTab('images')}
+                    className={`h-[38px] rounded-lg px-4 text-[13px] font-bold transition-all cursor-pointer ${
+                      activeTab === 'images'
+                        ? 'bg-[#329DD2] text-white shadow-xs'
+                        : 'text-[#475569] hover:text-[#0F172A]'
+                    }`}
+                  >
+                    Hình ảnh
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
                     aria-selected={activeTab === 'staff'}
                     onClick={() => setActiveTab('staff')}
                     className={`h-[38px] rounded-lg px-4 text-[13px] font-bold transition-all cursor-pointer ${
@@ -758,6 +773,11 @@ export function VenueDashboard() {
                 />
               ) : activeTab === 'pricing-policy' ? (
                 <VenuePricingPolicyPanel
+                  key={selectedVenue.id}
+                  venueId={selectedVenue.id}
+                />
+              ) : activeTab === 'images' ? (
+                <VenueImagesPanel
                   key={selectedVenue.id}
                   venueId={selectedVenue.id}
                 />

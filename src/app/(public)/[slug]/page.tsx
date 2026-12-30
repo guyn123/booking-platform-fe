@@ -9,6 +9,8 @@ import {
 import { PublicVenueBookingClient } from '@/features/public-booking/components/PublicVenueBookingClient';
 import { PublicVenueHeader } from '@/features/public-booking/components/PublicVenueHeader';
 import { VenueHeroBanner } from '@/features/public-booking/components/VenueHeroBanner';
+import { VenuePhotoGallery } from '@/features/venue-images/components/VenuePhotoGallery';
+import { resolvePublicImageUrl } from '@/features/venue-images/utils/imageUrl';
 import {
   formatFullAddress,
   formatPriceRange,
@@ -52,6 +54,10 @@ export async function generateMetadata({
     venue.description?.trim() ||
     `${venue.name} tại ${fullAddress}. Giá tham khảo ${priceText}. Xem giờ trống trực tiếp và giữ chỗ ngay trên ĐặtChỗ.`;
 
+  const coverImage = venue.images?.[0]
+    ? resolvePublicImageUrl(venue.images[0].url)
+    : undefined;
+
   return {
     title: `${venue.name} — Đặt lịch trực tuyến | ĐặtChỗ`,
     description,
@@ -60,6 +66,7 @@ export async function generateMetadata({
       description,
       type: 'website',
       locale: 'vi_VN',
+      ...(coverImage ? { images: [{ url: coverImage }] } : {}),
     },
   };
 }
@@ -138,6 +145,10 @@ export default async function PublicVenuePage({
       <PublicVenueHeader />
 
       <VenueHeroBanner venue={venue} todayDayOfWeek={todayDayOfWeek} />
+
+      {venue.images && venue.images.length > 0 && (
+        <VenuePhotoGallery venueName={venue.name} images={venue.images} />
+      )}
 
       <div className="flex-1">
         <PublicVenueBookingClient
