@@ -1,4 +1,5 @@
 import { fetcher } from '@/api/Fetcher';
+import { MarkNoShowPayload } from '@/features/customer-flags/types';
 import { VenueResponse } from '@/features/venue/types';
 import {
   CreateStaffBookingPayload,
@@ -69,5 +70,12 @@ export const operationsCalendarApi = {
       url: `/manage/bookings/${bookingId}/cancel`,
       method: 'POST',
       data: payload?.reason?.trim() ? { reason: payload.reason.trim() } : {},
+    }),
+
+  markNoShow: (bookingId: string, payload?: MarkNoShowPayload) =>
+    fetcher<ManageBookingItemResponse>({
+      url: `/manage/bookings/${encodeURIComponent(bookingId)}/no-show`,
+      method: 'POST',
+      data: payload ?? {},
     }),
 };
