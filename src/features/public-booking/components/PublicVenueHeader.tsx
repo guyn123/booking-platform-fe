@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import BookingBrandMark from '@/components/common/BookingBrandMark';
+import { PublicHeaderAuthActions } from '@/features/auth/components/PublicHeaderAuthActions';
 
 export function PublicVenueHeader() {
   return (
@@ -35,18 +36,7 @@ export function PublicVenueHeader() {
         </div>
 
         <div className="flex items-center gap-2.5">
-          <Link
-            href="/login"
-            className="inline-flex h-[40px] items-center justify-center rounded-xl px-3.5 text-[13.5px] font-semibold text-[#0F172A] hover:bg-[#F1F5F9] transition-colors"
-          >
-            Đăng nhập
-          </Link>
-          <Link
-            href="/register"
-            className="inline-flex h-[40px] items-center justify-center rounded-xl bg-[#EB2F33] hover:bg-[#D12024] px-4 text-[13.5px] font-bold text-white shadow-xs transition-colors"
-          >
-            Mở trang đặt lịch
-          </Link>
+          <PublicHeaderAuthActions tone="dark" compact />
         </div>
       </div>
     </header>

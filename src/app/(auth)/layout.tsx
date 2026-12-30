@@ -38,9 +38,11 @@ export default function AuthRootLayout({
     ? [
         { href: Config.PATHNAME.DASHBOARD, label: 'Quản lý cơ sở' },
         { href: Config.PATHNAME.MY_BOOKINGS, label: 'Lịch của tôi' },
+        { href: '/tim-san', label: 'Tìm sân & phòng' },
       ]
     : [
         { href: Config.PATHNAME.MY_BOOKINGS, label: 'Lịch của tôi' },
+        { href: '/tim-san', label: 'Tìm sân & phòng' },
         { href: Config.PATHNAME.ONBOARDING, label: 'Mở trang đặt lịch' },
       ];
 
