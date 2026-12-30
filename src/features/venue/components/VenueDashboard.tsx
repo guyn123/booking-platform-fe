@@ -12,6 +12,7 @@ import { VenuePricingPolicyPanel } from '@/features/pricing-policy/components/Ve
 import { resourceApi } from '@/features/resource/api/resourceApi';
 import { VenueResourcesPanel } from '@/features/resource/components/VenueResourcesPanel';
 import { TenantResourceUsageResponse } from '@/features/resource/types';
+import { StaffManagementPanel } from '@/features/staff/components/StaffManagementPanel';
 import { useUserStore } from '@/stores/userStore';
 import { EAccountRole } from '@/types/common';
 import { tenantApi, venueApi } from '../api/venueApi';
@@ -34,7 +35,8 @@ type EditorTab =
   | 'hours'
   | 'resources'
   | 'pricing-policy'
-  | 'payment';
+  | 'payment'
+  | 'staff';
 
 export function VenueDashboard() {
   const user = useUserStore(state => state.user);
@@ -670,6 +672,19 @@ export function VenueDashboard() {
                       aria-hidden="true"
                     />
                   </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'staff'}
+                    onClick={() => setActiveTab('staff')}
+                    className={`h-[38px] rounded-lg px-4 text-[13px] font-bold transition-all cursor-pointer ${
+                      activeTab === 'staff'
+                        ? 'bg-[#329DD2] text-white shadow-xs'
+                        : 'text-[#475569] hover:text-[#0F172A]'
+                    }`}
+                  >
+                    Nhân sự
+                  </button>
                 </div>
               ) : (
                 <div
@@ -746,6 +761,8 @@ export function VenueDashboard() {
                   key={selectedVenue.id}
                   venueId={selectedVenue.id}
                 />
+              ) : activeTab === 'staff' ? (
+                <StaffManagementPanel timezone={selectedVenue.timezone} />
               ) : (
                 <VenueBankAccountPanel
                   key={selectedVenue.id}
