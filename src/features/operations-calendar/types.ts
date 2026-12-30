@@ -1,3 +1,4 @@
+import { CustomerFlagSummary } from '@/features/customer-flags/types';
 import {
   BookingSource,
   BookingStatus,
@@ -29,6 +30,7 @@ export interface ManageBookingItemResponse {
   depositRequired: number;
   netPaid?: number;
   paymentStatus?: string;
+  customerFlag?: CustomerFlagSummary | null;
   holdExpiresAt: string | null;
   confirmedAt: string | null;
   checkedInAt: string | null;

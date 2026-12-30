@@ -92,6 +92,7 @@ export function HoldCheckoutModal({
     hold.depositRequired > 0 ? 'DEPOSIT' : 'FULL',
   );
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isBlockedByVenue, setIsBlockedByVenue] = useState(false);
   const [isReleasing, setIsReleasing] = useState(false);
 
   const requiresDeposit = hold.depositRequired > 0;
@@ -177,6 +178,40 @@ export function HoldCheckoutModal({
     } catch (error) {
       if (error instanceof ApiError && error.code === 'HOLD_EXPIRED') {
         setRemainingSeconds(0);
+      } else if (error instanceof ApiError && error.code === 'CUSTOMER_BLOCKED') {
+        setIsBlockedByVenue(true);
+        setSubmitError(error.message);
+        return;
+      } else if (
+        error instanceof ApiError &&
+        error.code === 'DEPOSIT_PAYMENT_REQUIRED' &&
+        !requiresDeposit
+      ) {
+        // Guest matched a tenant REQUIRE_DEPOSIT flag on a 0%-deposit venue -> auto-switch to VietQR deposit!
+        try {
+          const forcedPayment = await publicPaymentApi.initializePublicPayment(
+            hold.id,
+            {
+              holdToken: hold.holdToken,
+              method: 'VIETQR',
+              kind: 'DEPOSIT',
+              guestName: values.guestName.trim(),
+              guestPhone: values.guestPhone.trim(),
+              guestEmail: values.guestEmail.trim() || undefined,
+              participants: parsedParticipants,
+              note: values.note.trim() || undefined,
+            },
+          );
+          setActivePayment(forcedPayment);
+          return;
+        } catch (payErr) {
+          setSubmitError(
+            payErr instanceof ApiError
+              ? payErr.message
+              : error.message,
+          );
+          return;
+        }
       }
       setSubmitError(
         error instanceof ApiError
@@ -328,7 +363,27 @@ export function HoldCheckoutModal({
                 </div>
               </div>
 
-              {isExpired ? (
+              {isBlockedByVenue ? (
+                <div
+                  role="alert"
+                  className="rounded-2xl border border-[#FECACA] bg-[#FEF2F2] p-6 text-center space-y-3"
+                >
+                  <h3 className="text-[17px] font-extrabold text-[#B91C1C]">
+                    Không thể hoàn tất đặt chỗ tại cơ sở này
+                  </h3>
+                  <p className="text-[13.5px] text-[#7F1D1D]">
+                    {submitError ||
+                      'Thông tin liên hệ này đang bị hạn chế đặt chỗ tại cơ sở. Vui lòng liên hệ trực tiếp hotline cơ sở để được hỗ trợ.'}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={onReleasedOrExpired}
+                    className="h-[42px] rounded-xl bg-[#329DD2] hover:bg-[#1E7EB0] px-5 text-[13.5px] font-bold text-white cursor-pointer"
+                  >
+                    Quay lại trang cơ sở
+                  </button>
+                </div>
+              ) : isExpired ? (
                 <div
                   role="alert"
                   className="rounded-2xl border border-[#FECACA] bg-[#FEF2F2] p-6 text-center space-y-3"

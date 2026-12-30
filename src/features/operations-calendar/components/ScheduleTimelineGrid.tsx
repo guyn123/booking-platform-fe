@@ -1,5 +1,6 @@
 'use client';
 
+import { CustomerFlagBadge } from '@/features/customer-flags/components/CustomerFlagBadge';
 import { PaymentStatusBadge } from '@/features/payment/components/PaymentStatusBadge';
 import { getBookingPaymentStatusMeta } from '@/features/payment/utils/paymentHelpers';
 import {
@@ -251,6 +252,7 @@ export function ScheduleTimelineGrid({
                                 isCancelled ? 'line-through' : ''
                               }`}
                             >
+                              {booking.customerFlag ? '⚠ ' : ''}
                               {booking.customerName || 'Khách đặt chỗ'}
                             </span>
                             <span className="shrink-0 rounded-md bg-white/85 px-1.5 py-0.5 text-[10px] font-extrabold tracking-tight text-[#0F172A]">
@@ -360,10 +362,18 @@ export function ScheduleTimelineGrid({
                                 ? 'Đặt tại quầy'
                                 : 'Đặt online'}
                             </span>
-                            <PaymentStatusBadge
-                              status={booking.paymentStatus}
-                              compact
-                            />
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              {booking.customerFlag && (
+                                <CustomerFlagBadge
+                                  action={booking.customerFlag.action}
+                                  compact
+                                />
+                              )}
+                              <PaymentStatusBadge
+                                status={booking.paymentStatus}
+                                compact
+                              />
+                            </div>
                           </div>
                         </button>
                       </li>

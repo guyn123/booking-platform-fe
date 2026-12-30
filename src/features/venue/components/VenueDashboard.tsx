@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ApiError } from '@/api/Fetcher';
+import { CustomerFlagsPanel } from '@/features/customer-flags/components/CustomerFlagsPanel';
 import { operationsCalendarApi } from '@/features/operations-calendar/api/operationsCalendarApi';
 import { OperationsCalendarPanel } from '@/features/operations-calendar/components/OperationsCalendarPanel';
 import { VenueBankAccountPanel } from '@/features/payment/components/VenueBankAccountPanel';
@@ -28,6 +29,7 @@ import { VenueForm, VenueFormValues } from './VenueForm';
 
 type EditorTab =
   | 'schedule'
+  | 'customer-flags'
   | 'info'
   | 'hours'
   | 'resources'
@@ -581,6 +583,19 @@ export function VenueDashboard() {
                   <button
                     type="button"
                     role="tab"
+                    aria-selected={activeTab === 'customer-flags'}
+                    onClick={() => setActiveTab('customer-flags')}
+                    className={`h-[38px] rounded-lg px-4 text-[13px] font-bold transition-all cursor-pointer ${
+                      activeTab === 'customer-flags'
+                        ? 'bg-[#329DD2] text-white shadow-xs'
+                        : 'text-[#475569] hover:text-[#0F172A]'
+                    }`}
+                  >
+                    Khách lưu ý
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
                     aria-selected={activeTab === 'info'}
                     onClick={() => setActiveTab('info')}
                     className={`h-[38px] rounded-lg px-4 text-[13px] font-bold transition-all cursor-pointer ${
@@ -657,14 +672,43 @@ export function VenueDashboard() {
                   </button>
                 </div>
               ) : (
-                <div className="mt-5 mb-4">
-                  <span className="inline-flex rounded-full bg-[#EAF6FC] px-3 py-1 text-[12px] font-bold text-[#1E7EB0]">
-                    Lịch vận hành tại quầy
-                  </span>
+                <div
+                  role="tablist"
+                  aria-label="Vận hành tại quầy"
+                  className="inline-flex flex-wrap gap-1.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-1 mt-5 mb-6"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab !== 'customer-flags'}
+                    onClick={() => setActiveTab('schedule')}
+                    className={`h-[38px] rounded-lg px-4 text-[13px] font-bold transition-all cursor-pointer ${
+                      activeTab !== 'customer-flags'
+                        ? 'bg-[#329DD2] text-white shadow-xs'
+                        : 'text-[#475569] hover:text-[#0F172A]'
+                    }`}
+                  >
+                    Lịch hôm nay
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'customer-flags'}
+                    onClick={() => setActiveTab('customer-flags')}
+                    className={`h-[38px] rounded-lg px-4 text-[13px] font-bold transition-all cursor-pointer ${
+                      activeTab === 'customer-flags'
+                        ? 'bg-[#329DD2] text-white shadow-xs'
+                        : 'text-[#475569] hover:text-[#0F172A]'
+                    }`}
+                  >
+                    Khách lưu ý
+                  </button>
                 </div>
               )}
 
-              {!isOwner || activeTab === 'schedule' ? (
+              {activeTab === 'customer-flags' ? (
+                <CustomerFlagsPanel timezone={selectedVenue.timezone} />
+              ) : !isOwner || activeTab === 'schedule' ? (
                 <OperationsCalendarPanel
                   key={selectedVenue.id}
                   venueId={selectedVenue.id}

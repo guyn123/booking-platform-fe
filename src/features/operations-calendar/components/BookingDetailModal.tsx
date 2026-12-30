@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { CustomerFlagBadge } from '@/features/customer-flags/components/CustomerFlagBadge';
+import { CustomerFlagAction } from '@/features/customer-flags/types';
 import { BookingPaymentSection } from '@/features/payment/components/BookingPaymentSection';
 import { PaymentStatusBadge } from '@/features/payment/components/PaymentStatusBadge';
 import { BookingPaymentOverviewResponse } from '@/features/payment/types';
@@ -30,10 +32,15 @@ export function BookingDetailModal({
   onUpdated,
 }: BookingDetailModalProps) {
   const [busyAction, setBusyAction] = useState<
-    'checkin' | 'complete' | 'cancel' | null
+    'checkin' | 'complete' | 'cancel' | 'noshow' | null
   >(null);
   const [showCancelForm, setShowCancelForm] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
+  const [showNoShowForm, setShowNoShowForm] = useState(false);
+  const [noShowReason, setNoShowReason] = useState('');
+  const [flagOnNoShow, setFlagOnNoShow] = useState(true);
+  const [noShowFlagAction, setNoShowFlagAction] =
+    useState<CustomerFlagAction>('REQUIRE_DEPOSIT');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
 
@@ -47,6 +54,8 @@ export function BookingDetailModal({
 
   const visual = getBookingVisualMeta(booking);
   const canCheckIn =
+    booking.status === 'CONFIRMED' && !booking.checkedInAt;
+  const canMarkNoShow =
     booking.status === 'CONFIRMED' && !booking.checkedInAt;
   const canComplete = booking.status === 'CONFIRMED';
   const canCancel =
@@ -103,6 +112,33 @@ export function BookingDetailModal({
     } catch (err) {
       setErrorMsg(
         err instanceof Error ? err.message : 'Không thể hủy đơn này.',
+      );
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleConfirmNoShow = async () => {
+    setErrorMsg(null);
+    setBusyAction('noshow');
+    try {
+      const updated = await operationsCalendarApi.markNoShow(booking.id, {
+        reason: noShowReason.trim() || undefined,
+        flagCustomer: flagOnNoShow,
+        flagAction: flagOnNoShow ? noShowFlagAction : undefined,
+      });
+      setShowNoShowForm(false);
+      onUpdated(
+        updated,
+        flagOnNoShow
+          ? `Đã đánh dấu đơn ${updated.code} là Vắng mặt (No-show) và cập nhật cờ khách hàng.`
+          : `Đã đánh dấu đơn ${updated.code} là Vắng mặt (No-show).`,
+      );
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : 'Không thể đánh dấu vắng mặt cho đơn này.',
       );
     } finally {
       setBusyAction(null);
@@ -174,6 +210,32 @@ export function BookingDetailModal({
               className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-[13px] font-medium text-[#B91C1C]"
             >
               {errorMsg}
+            </div>
+          )}
+
+          {booking.customerFlag && (
+            <div
+              role="status"
+              className={`rounded-xl border px-4 py-3 space-y-1 ${
+                booking.customerFlag.action === 'BLOCK'
+                  ? 'border-[#FECACA] bg-[#FEF2F2]'
+                  : 'border-[#FDE68A] bg-[#FFFBEB]'
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-[12.5px] font-extrabold text-[#0F172A]">
+                  Cảnh báo khách lưu ý
+                </p>
+                <CustomerFlagBadge
+                  action={booking.customerFlag.action}
+                  noShowCount={booking.customerFlag.noShowCount}
+                />
+              </div>
+              {booking.customerFlag.reason && (
+                <p className="text-[12.5px] text-[#475569]">
+                  {booking.customerFlag.reason}
+                </p>
+              )}
             </div>
           )}
 
@@ -353,17 +415,105 @@ export function BookingDetailModal({
             </div>
           )}
 
+          {/* Expandable No-show Confirmation Box */}
+          {showNoShowForm && canMarkNoShow && (
+            <div className="rounded-xl border border-[#FDE68A] bg-[#FFFBEB]/80 p-4 space-y-3">
+              <p className="text-[13px] font-extrabold text-[#92400E]">
+                Đánh dấu khách không đến sân (No-show)
+              </p>
+              <input
+                id="manage-noshow-reason"
+                type="text"
+                maxLength={500}
+                value={noShowReason}
+                onChange={e => setNoShowReason(e.target.value)}
+                placeholder="Ghi chú (VD: Quá giờ 20 phút không đến, gọi không nghe máy)"
+                className="w-full h-[40px] rounded-xl border border-[#FCD34D] bg-white px-3 text-[13.5px] text-[#0F172A] focus:outline-none focus:border-[#D97706]"
+              />
+
+              <label className="flex items-center gap-2 text-[12.5px] font-semibold text-[#78350F] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={flagOnNoShow}
+                  onChange={e => setFlagOnNoShow(e.target.checked)}
+                  className="h-4 w-4 rounded accent-[#D97706]"
+                />
+                <span>
+                  Tự động ghi nhận vào danh sách Khách lưu ý (+1 lần no-show)
+                </span>
+              </label>
+
+              {flagOnNoShow && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[12px] font-semibold text-[#78350F]">
+                    Áp dụng lần đặt sau:
+                  </span>
+                  <select
+                    aria-label="Chọn hành động cờ khách hàng"
+                    value={noShowFlagAction}
+                    onChange={e =>
+                      setNoShowFlagAction(e.target.value as CustomerFlagAction)
+                    }
+                    className="h-[34px] rounded-lg border border-[#FCD34D] bg-white px-2.5 text-[12.5px] font-bold text-[#0F172A]"
+                  >
+                    <option value="REQUIRE_DEPOSIT">
+                      Bắt buộc đặt cọc (50%)
+                    </option>
+                    <option value="BLOCK">Chặn đặt sân tại cơ sở</option>
+                  </select>
+                </div>
+              )}
+
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowNoShowForm(false)}
+                  className="h-[36px] rounded-xl border border-[#E2E8F0] bg-white px-3.5 text-[12.5px] font-semibold text-[#475569] cursor-pointer"
+                >
+                  Quay lại
+                </button>
+                <button
+                  type="button"
+                  disabled={busyAction !== null}
+                  onClick={() => void handleConfirmNoShow()}
+                  className="h-[36px] rounded-xl bg-[#D97706] hover:bg-[#B45309] px-4 text-[12.5px] font-bold text-white cursor-pointer disabled:opacity-60"
+                >
+                  {busyAction === 'noshow'
+                    ? 'Đang lưu...'
+                    : 'Xác nhận No-show'}
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Primary Actions Footer */}
           <div className="pt-2 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2.5">
-            <div>
+            <div className="flex flex-wrap items-center gap-2">
               {canCancel && !showCancelForm && (
                 <button
                   type="button"
                   disabled={busyAction !== null}
-                  onClick={() => setShowCancelForm(true)}
+                  onClick={() => {
+                    setShowNoShowForm(false);
+                    setShowCancelForm(true);
+                  }}
                   className="h-[42px] rounded-xl border border-[#FECACA] bg-white hover:bg-[#FEF2F2] px-4 text-[13px] font-bold text-[#B91C1C] transition-colors cursor-pointer disabled:opacity-60"
                 >
                   Hủy đơn
+                </button>
+              )}
+
+              {canMarkNoShow && !showNoShowForm && (
+                <button
+                  type="button"
+                  disabled={busyAction !== null}
+                  onClick={() => {
+                    setShowCancelForm(false);
+                    setShowNoShowForm(true);
+                  }}
+                  className="h-[42px] rounded-xl border border-[#FDE68A] bg-[#FFFBEB] hover:bg-[#FEF3C7] px-3.5 text-[13px] font-bold text-[#B45309] transition-colors cursor-pointer disabled:opacity-60"
+                >
+                  Không đến (No-show)
                 </button>
               )}
             </div>
