@@ -1,23 +1,35 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  PublicSearchFiltersResponse,
+  PublicVenueCardResponse,
+} from "@/features/discovery/types";
+import {
+  buildDiscoveryHref,
+  TIME_WINDOW_PRESETS,
+} from "@/features/discovery/utils/discoveryHelpers";
 import BookingFooter from "./BookingFooter";
 import BookingHeader from "./BookingHeader";
 import BottomCtaSection from "./BottomCtaSection";
 import ComparisonSplitSection from "./ComparisonSplitSection";
-import HeroSection, { HeroSearchFilters } from "./HeroSection";
+import HeroSection, {
+  HeroSearchFilters,
+  HeroSearchOption,
+} from "./HeroSection";
 import InteractiveDemoSection from "./InteractiveDemoSection";
 import TwoSidesSection from "./TwoSidesSection";
-import VenueShowcaseSection from "./VenueShowcaseSection";
-import {
-  DISTRICT_OPTIONS,
-  FEATURED_VENUES,
-  matchesTimeRange,
-  TIME_RANGE_OPTIONS,
-  VenueCategoryId,
-} from "./landing-data";
+import VenueShowcaseSection, {
+  ShowcaseCategoryTab,
+} from "./VenueShowcaseSection";
+import { DISTRICT_OPTIONS, FEATURED_VENUES } from "./landing-data";
 
-const DEFAULT_DATE = "2026-06-18";
+interface LandingPageExperienceProps {
+  initialDate: string;
+  initialRealVenues: PublicVenueCardResponse[] | null;
+  initialFiltersMeta: PublicSearchFiltersResponse | null;
+}
 
 function formatVietnameseDate(isoDate: string): string {
   const parts = isoDate.split("-");
@@ -39,44 +51,154 @@ function formatVietnameseDate(isoDate: string): string {
   return `${weekday}, ${String(day).padStart(2, "0")}/${String(month).padStart(2, "0")}`;
 }
 
-export default function LandingPageExperience() {
-  const [filters, setFilters] = useState<HeroSearchFilters>({
-    category: "all",
-    district: DISTRICT_OPTIONS[0],
-    date: DEFAULT_DATE,
-    timeRange: TIME_RANGE_OPTIONS[0],
-  });
+function parseLocationKey(locationKey: string): {
+  city: string;
+  district: string;
+} {
+  if (!locationKey) return { city: "", district: "" };
+  if (locationKey.startsWith("city:")) {
+    return { city: locationKey.slice(5), district: "" };
+  }
+  if (locationKey.startsWith("district:")) {
+    const rest = locationKey.slice(9);
+    const sepIndex = rest.indexOf("|");
+    if (sepIndex >= 0) {
+      return {
+        city: rest.slice(0, sepIndex),
+        district: rest.slice(sepIndex + 1),
+      };
+    }
+    return { city: "", district: rest };
+  }
+  return { city: "", district: locationKey };
+}
 
-  const [selectedVenueId, setSelectedVenueId] = useState<string>(
+export default function LandingPageExperience({
+  initialDate,
+  initialRealVenues,
+  initialFiltersMeta,
+}: LandingPageExperienceProps) {
+  const router = useRouter();
+  const hasRealVenues =
+    Array.isArray(initialRealVenues) && initialRealVenues.length > 0;
+
+  const [filters, setFilters] = useState<HeroSearchFilters>({
+    resourceTypeCode: "",
+    locationKey: "",
+    date: initialDate,
+    timePreset: "all",
+  });
+  const [showcaseTypeCode, setShowcaseTypeCode] = useState<string>("");
+
+  const [selectedDemoVenueId, setSelectedDemoVenueId] = useState<string>(
     FEATURED_VENUES[0].id,
   );
   const [selectedSlotStart, setSelectedSlotStart] = useState<string>("16:30");
   const [isHeld, setIsHeld] = useState<boolean>(false);
 
-  const filteredVenues = useMemo(() => {
-    return FEATURED_VENUES.filter((venue) => {
-      if (filters.category !== "all" && venue.category !== filters.category) {
-        return false;
-      }
-      if (
-        filters.district !== DISTRICT_OPTIONS[0] &&
-        venue.district !== filters.district
-      ) {
-        return false;
-      }
-      if (filters.timeRange !== TIME_RANGE_OPTIONS[0]) {
-        const hasMatchingAvailableSlot = venue.slots.some(
-          (slot) =>
-            slot.available && matchesTimeRange(slot.start, filters.timeRange),
-        );
-        if (!hasMatchingAvailableSlot) return false;
-      }
-      return true;
-    });
-  }, [filters]);
+  const typeOptions = useMemo<HeroSearchOption[]>(() => {
+    const base: HeroSearchOption[] = [{ value: "", label: "Tất cả loại hình" }];
+    if (
+      initialFiltersMeta?.resourceTypes &&
+      initialFiltersMeta.resourceTypes.length > 0
+    ) {
+      return [
+        ...base,
+        ...initialFiltersMeta.resourceTypes.map((rt) => ({
+          value: rt.code,
+          label: rt.name,
+        })),
+      ];
+    }
+    return [
+      ...base,
+      { value: "BADMINTON", label: "Cầu lông" },
+      { value: "PICKLEBALL", label: "Pickleball" },
+      { value: "FOOTBALL", label: "Sân bóng đá" },
+      { value: "TENNIS", label: "Tennis" },
+      { value: "STUDY_ROOM", label: "Phòng học nhóm" },
+    ];
+  }, [initialFiltersMeta]);
 
-  const selectedVenue =
-    FEATURED_VENUES.find((venue) => venue.id === selectedVenueId) ||
+  const showcaseCategoryTabs = useMemo<ShowcaseCategoryTab[]>(() => {
+    return typeOptions.map((opt) => ({
+      code: opt.value,
+      label: opt.value === "" ? "Tất cả" : opt.label,
+    }));
+  }, [typeOptions]);
+
+  const locationOptions = useMemo<HeroSearchOption[]>(() => {
+    const options: HeroSearchOption[] = [{ value: "", label: "Tất cả khu vực" }];
+    if (initialFiltersMeta?.cities && initialFiltersMeta.cities.length > 0) {
+      for (const cityObj of initialFiltersMeta.cities) {
+        options.push({
+          value: `city:${cityObj.city}`,
+          label: `${cityObj.city} (${cityObj.venueCount})`,
+        });
+        for (const dist of cityObj.districts) {
+          options.push({
+            value: `district:${cityObj.city}|${dist}`,
+            label: `${dist}, ${cityObj.city}`,
+          });
+        }
+      }
+      return options;
+    }
+    return DISTRICT_OPTIONS.map((d, index) => ({
+      value: index === 0 ? "" : d,
+      label: d,
+    }));
+  }, [initialFiltersMeta]);
+
+  const filteredRealVenues = useMemo<PublicVenueCardResponse[] | null>(() => {
+    if (!hasRealVenues || !initialRealVenues) return null;
+    if (!showcaseTypeCode) return initialRealVenues.slice(0, 9);
+    const upper = showcaseTypeCode.toUpperCase();
+    return initialRealVenues
+      .filter((venue) =>
+        venue.resourceTypeCodes.some((c) => c.toUpperCase() === upper),
+      )
+      .slice(0, 9);
+  }, [hasRealVenues, initialRealVenues, showcaseTypeCode]);
+
+  const filteredFallbackVenues = useMemo(() => {
+    if (!showcaseTypeCode) return FEATURED_VENUES;
+    const mapCodeToFallback: Record<string, string> = {
+      BADMINTON: "badminton",
+      PICKLEBALL: "pickleball",
+      FOOTBALL: "football",
+      TENNIS: "tennis",
+      STUDY_ROOM: "study",
+    };
+    const mapped = mapCodeToFallback[showcaseTypeCode.toUpperCase()];
+    if (!mapped) return FEATURED_VENUES;
+    return FEATURED_VENUES.filter((venue) => venue.category === mapped);
+  }, [showcaseTypeCode]);
+
+  const liveSummary = useMemo(() => {
+    if (!hasRealVenues || !initialRealVenues) {
+      return {
+        hasRealData: false,
+        venueCount: 0,
+        availableSlotCount: 0,
+        cityNames: [] as string[],
+      };
+    }
+    const availableSlotCount = initialRealVenues.reduce(
+      (sum, venue) => sum + venue.availableSlotCount,
+      0,
+    );
+    const cityNames = (initialFiltersMeta?.cities ?? []).map((c) => c.city);
+    return {
+      hasRealData: true,
+      venueCount: initialRealVenues.length,
+      availableSlotCount,
+      cityNames,
+    };
+  }, [hasRealVenues, initialRealVenues, initialFiltersMeta]);
+
+  const selectedDemoVenue =
+    FEATURED_VENUES.find((venue) => venue.id === selectedDemoVenueId) ||
     FEATURED_VENUES[0];
 
   const selectedDateLabel = useMemo(
@@ -84,28 +206,32 @@ export default function LandingPageExperience() {
     [filters.date],
   );
 
-  const handleSearchSubmit = () => {
-    const target = document.getElementById("kham-pha");
-    target?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
-  const handleSelectCategory = (category: VenueCategoryId) => {
-    setFilters((prev) => ({ ...prev, category }));
-  };
-
-  const handleResetFilters = () => {
-    setFilters({
-      category: "all",
-      district: DISTRICT_OPTIONS[0],
-      date: DEFAULT_DATE,
-      timeRange: TIME_RANGE_OPTIONS[0],
+  const handleHeroSearchSubmit = () => {
+    const { city, district } = parseLocationKey(filters.locationKey);
+    const preset = TIME_WINDOW_PRESETS.find((p) => p.id === filters.timePreset);
+    const targetHref = buildDiscoveryHref({
+      resourceTypeCode: filters.resourceTypeCode,
+      city,
+      district,
+      date: filters.date,
+      startTime: preset?.startTime || "",
+      endTime: preset?.endTime || "",
+      onlyAvailable: Boolean(preset?.startTime),
     });
+    router.push(targetHref);
   };
 
-  const handleSelectVenue = (venueId: string, preferredSlot?: string) => {
+  const seeAllHref = useMemo(() => {
+    return buildDiscoveryHref({
+      resourceTypeCode: showcaseTypeCode,
+      date: filters.date,
+    });
+  }, [showcaseTypeCode, filters.date]);
+
+  const handleSelectDemoVenue = (venueId: string, preferredSlot?: string) => {
     const venue =
       FEATURED_VENUES.find((item) => item.id === venueId) || FEATURED_VENUES[0];
-    setSelectedVenueId(venue.id);
+    setSelectedDemoVenueId(venue.id);
 
     const matchedSlot = preferredSlot
       ? venue.slots.find((s) => s.start === preferredSlot && s.available)
@@ -115,15 +241,10 @@ export default function LandingPageExperience() {
     setIsHeld(false);
   };
 
-  const handleBookFromCard = (venueId: string, slotStart?: string) => {
-    handleSelectVenue(venueId, slotStart);
+  const handleBookDemoFromCard = (venueId: string, slotStart?: string) => {
+    handleSelectDemoVenue(venueId, slotStart);
     const target = document.getElementById("dat-thu");
     target?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
-  const handleSelectSlot = (slotStart: string) => {
-    setSelectedSlotStart(slotStart);
-    setIsHeld(false);
   };
 
   return (
@@ -132,26 +253,34 @@ export default function LandingPageExperience() {
       <main>
         <HeroSection
           filters={filters}
+          typeOptions={typeOptions}
+          locationOptions={locationOptions}
+          liveSummary={liveSummary}
           onFiltersChange={setFilters}
-          onSearchSubmit={handleSearchSubmit}
+          onSearchSubmit={handleHeroSearchSubmit}
         />
         <VenueShowcaseSection
-          venues={filteredVenues}
-          activeCategory={filters.category}
-          activeDistrict={filters.district}
-          activeTimeRange={filters.timeRange}
-          onSelectCategory={handleSelectCategory}
-          onResetFilters={handleResetFilters}
-          onBookSlot={handleBookFromCard}
+          realVenues={filteredRealVenues}
+          fallbackVenues={filteredFallbackVenues}
+          selectedDate={filters.date}
+          categoryTabs={showcaseCategoryTabs}
+          activeTypeCode={showcaseTypeCode}
+          onSelectTypeCode={setShowcaseTypeCode}
+          onResetFilters={() => setShowcaseTypeCode("")}
+          onBookDemoSlot={handleBookDemoFromCard}
+          seeAllHref={seeAllHref}
         />
         <InteractiveDemoSection
           venues={FEATURED_VENUES}
-          selectedVenue={selectedVenue}
+          selectedVenue={selectedDemoVenue}
           selectedSlotStart={selectedSlotStart}
           selectedDateLabel={selectedDateLabel}
           isHeld={isHeld}
-          onSelectVenue={(id) => handleSelectVenue(id)}
-          onSelectSlot={handleSelectSlot}
+          onSelectVenue={(id) => handleSelectDemoVenue(id)}
+          onSelectSlot={(slotStart) => {
+            setSelectedSlotStart(slotStart);
+            setIsHeld(false);
+          }}
           onHoldSlot={() => setIsHeld(true)}
         />
         <ComparisonSplitSection />
