@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { ApiError } from '@/api/Fetcher';
 import { operationsCalendarApi } from '@/features/operations-calendar/api/operationsCalendarApi';
 import { OperationsCalendarPanel } from '@/features/operations-calendar/components/OperationsCalendarPanel';
+import { VenueBankAccountPanel } from '@/features/payment/components/VenueBankAccountPanel';
+import { VenueBankAccountResponse } from '@/features/payment/types';
 import { VenuePricingPolicyPanel } from '@/features/pricing-policy/components/VenuePricingPolicyPanel';
 import { resourceApi } from '@/features/resource/api/resourceApi';
 import { VenueResourcesPanel } from '@/features/resource/components/VenueResourcesPanel';
@@ -24,7 +26,13 @@ import { OnboardingFlow } from './OnboardingFlow';
 import { OpeningHoursEditor } from './OpeningHoursEditor';
 import { VenueForm, VenueFormValues } from './VenueForm';
 
-type EditorTab = 'schedule' | 'info' | 'hours' | 'resources' | 'pricing-policy';
+type EditorTab =
+  | 'schedule'
+  | 'info'
+  | 'hours'
+  | 'resources'
+  | 'pricing-policy'
+  | 'payment';
 
 export function VenueDashboard() {
   const user = useUserStore(state => state.user);
@@ -153,6 +161,24 @@ export function VenueDashboard() {
     });
     setVenues(prev => prev.map(v => (v.id === updated.id ? updated : v)));
     setVenueSaveSuccess('Đã lưu thông tin cơ sở thành công.');
+  };
+
+  const handleBankAccountUpdated = (bank: VenueBankAccountResponse) => {
+    setVenues(prev =>
+      prev.map(v =>
+        v.id === bank.venueId
+          ? {
+              ...v,
+              bankBin: bank.bankBin,
+              bankShortName: bank.bankShortName,
+              bankAccountNo: bank.bankAccountNo,
+              bankAccountName: bank.bankAccountName,
+              bankConfigured: bank.configured,
+              version: bank.version,
+            }
+          : v,
+      ),
+    );
   };
 
   const handleSaveOpeningHours = async () => {
@@ -604,6 +630,31 @@ export function VenueDashboard() {
                   >
                     Giá &amp; Chính sách
                   </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'payment'}
+                    onClick={() => setActiveTab('payment')}
+                    className={`inline-flex items-center gap-1.5 h-[38px] rounded-lg px-4 text-[13px] font-bold transition-all cursor-pointer ${
+                      activeTab === 'payment'
+                        ? 'bg-[#329DD2] text-white shadow-xs'
+                        : 'text-[#475569] hover:text-[#0F172A]'
+                    }`}
+                  >
+                    <span>Ngân hàng &amp; VietQR</span>
+                    <span
+                      className={`h-2 w-2 rounded-full ${
+                        selectedVenue.bankConfigured
+                          ? activeTab === 'payment'
+                            ? 'bg-white'
+                            : 'bg-[#10B981]'
+                          : activeTab === 'payment'
+                            ? 'bg-[#FDE68A]'
+                            : 'bg-[#F59E0B]'
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
                 </div>
               ) : (
                 <div className="mt-5 mb-4">
@@ -646,10 +697,16 @@ export function VenueDashboard() {
                   venueId={selectedVenue.id}
                   onUsageUpdated={setResourceUsage}
                 />
-              ) : (
+              ) : activeTab === 'pricing-policy' ? (
                 <VenuePricingPolicyPanel
                   key={selectedVenue.id}
                   venueId={selectedVenue.id}
+                />
+              ) : (
+                <VenueBankAccountPanel
+                  key={selectedVenue.id}
+                  venueId={selectedVenue.id}
+                  onUpdated={handleBankAccountUpdated}
                 />
               )}
             </div>

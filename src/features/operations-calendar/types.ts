@@ -27,6 +27,8 @@ export interface ManageBookingItemResponse {
   note: string | null;
   priceTotal: number;
   depositRequired: number;
+  netPaid?: number;
+  paymentStatus?: string;
   holdExpiresAt: string | null;
   confirmedAt: string | null;
   checkedInAt: string | null;

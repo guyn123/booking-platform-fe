@@ -1,5 +1,7 @@
 'use client';
 
+import { PaymentStatusBadge } from '@/features/payment/components/PaymentStatusBadge';
+import { getBookingPaymentStatusMeta } from '@/features/payment/utils/paymentHelpers';
 import {
   formatVnd,
   toShortTime,
@@ -225,6 +227,9 @@ export function ScheduleTimelineGrid({
                       const leftPct = ((bStart - openMin) / totalSpanMin) * 100;
                       const widthPct = (clampedDuration / totalSpanMin) * 100;
                       const visual = getBookingVisualMeta(booking);
+                      const paymentMeta = getBookingPaymentStatusMeta(
+                        booking.paymentStatus,
+                      );
                       const isCancelled = booking.status === 'CANCELLED';
 
                       return (
@@ -248,8 +253,8 @@ export function ScheduleTimelineGrid({
                             >
                               {booking.customerName || 'Khách đặt chỗ'}
                             </span>
-                            <span className="shrink-0 rounded-md bg-white/80 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-tight">
-                              {booking.source === 'STAFF' ? 'Quầy' : 'Online'}
+                            <span className="shrink-0 rounded-md bg-white/85 px-1.5 py-0.5 text-[10px] font-extrabold tracking-tight text-[#0F172A]">
+                              {paymentMeta.shortLabel}
                             </span>
                           </div>
 
@@ -348,12 +353,18 @@ export function ScheduleTimelineGrid({
                               {formatVnd(booking.priceTotal)}
                             </span>
                           </div>
-                          <p className="text-[11.5px] opacity-85">
-                            Mã: <strong>{booking.code}</strong> ·{' '}
-                            {booking.source === 'STAFF'
-                              ? 'Đặt tại quầy'
-                              : 'Đặt online'}
-                          </p>
+                          <div className="flex items-center justify-between gap-2 text-[11.5px] opacity-90">
+                            <span>
+                              Mã: <strong>{booking.code}</strong> ·{' '}
+                              {booking.source === 'STAFF'
+                                ? 'Đặt tại quầy'
+                                : 'Đặt online'}
+                            </span>
+                            <PaymentStatusBadge
+                              status={booking.paymentStatus}
+                              compact
+                            />
+                          </div>
                         </button>
                       </li>
                     );
