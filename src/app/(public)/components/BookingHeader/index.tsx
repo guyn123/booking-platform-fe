@@ -7,10 +7,10 @@ import BookingBrandMark from "@/components/common/BookingBrandMark";
 import "./index.scss";
 
 const NAV_LINKS = [
-  { id: "kham-pha", label: "Khám phá cơ sở", href: "#kham-pha" },
-  { id: "dat-thu", label: "Đặt thử ngay", href: "#dat-thu" },
-  { id: "tinh-nang", label: "Cách hoạt động", href: "#tinh-nang" },
-  { id: "doi-tac", label: "Hợp tác mở cơ sở", href: "#doi-tac" },
+  { id: "tim-san", label: "Tìm sân & phòng", href: "/tim-san" },
+  { id: "kham-pha", label: "Cơ sở nổi bật", href: "/#kham-pha" },
+  { id: "dat-thu", label: "Đặt thử ngay", href: "/#dat-thu" },
+  { id: "doi-tac", label: "Hợp tác mở cơ sở", href: "/#doi-tac" },
 ];
 
 export default function BookingHeader() {
@@ -49,23 +49,24 @@ export default function BookingHeader() {
           <ul className="flex items-center gap-7">
             {NAV_LINKS.map((item) => {
               const isActive = activeLink === item.id;
+              const linkClassName = clsx(
+                "booking-nav-link text-[14px] font-semibold transition-colors",
+                isActive && "is-active",
+                showLightHeader
+                  ? isActive
+                    ? "text-[#0F172A]"
+                    : "text-[#475569] hover:text-[#0F172A]"
+                  : "text-white/95 hover:text-white",
+              );
               return (
                 <li key={item.id}>
-                  <a
+                  <Link
                     href={item.href}
                     onClick={() => setActiveLink(item.id)}
-                    className={clsx(
-                      "booking-nav-link text-[14px] font-semibold transition-colors",
-                      isActive && "is-active",
-                      showLightHeader
-                        ? isActive
-                          ? "text-[#0F172A]"
-                          : "text-[#475569] hover:text-[#0F172A]"
-                        : "text-white/95 hover:text-white",
-                    )}
+                    className={linkClassName}
                   >
                     {item.label}
-                  </a>
+                  </Link>
                 </li>
               );
             })}
@@ -131,7 +132,7 @@ export default function BookingHeader() {
           <ul className="flex flex-col gap-1 pb-4 border-b border-[#E2E8F0]">
             {NAV_LINKS.map((item) => (
               <li key={item.id}>
-                <a
+                <Link
                   href={item.href}
                   onClick={() => {
                     setActiveLink(item.id);
@@ -140,7 +141,7 @@ export default function BookingHeader() {
                   className="block rounded-xl px-3 py-2.5 text-[15px] font-semibold text-[#0F172A] hover:bg-[#EAF6FC] hover:text-[#1E7EB0] transition-colors"
                 >
                   {item.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>

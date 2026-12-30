@@ -21,6 +21,7 @@ export const dynamic = 'force-dynamic';
 
 interface PublicVenuePageProps {
   params: Promise<{ slug: string }>;
+  searchParams?: Promise<{ date?: string | string[] }>;
 }
 
 function getIsoDayOfWeek(isoDate: string): number {
@@ -73,8 +74,13 @@ export async function generateMetadata({
 
 export default async function PublicVenuePage({
   params,
+  searchParams,
 }: PublicVenuePageProps) {
   const { slug } = await params;
+  const resolvedSearchParams = searchParams ? await searchParams : undefined;
+  const rawDateParam = Array.isArray(resolvedSearchParams?.date)
+    ? resolvedSearchParams?.date[0]
+    : resolvedSearchParams?.date;
   const venueResult = await fetchPublicVenueDetailServer(slug);
 
   if (venueResult.status === 'not_found') {
@@ -128,7 +134,10 @@ export default async function PublicVenuePage({
   }
 
   const venue = venueResult.data;
-  const initialDate = getTodayIsoInTimezone(venue.timezone);
+  const initialDate =
+    rawDateParam && /^\d{4}-\d{2}-\d{2}$/.test(rawDateParam)
+      ? rawDateParam
+      : getTodayIsoInTimezone(venue.timezone);
   const todayDayOfWeek = getIsoDayOfWeek(initialDate);
   const availabilityResult = await fetchPublicVenueAvailabilityServer(
     venue.slug,

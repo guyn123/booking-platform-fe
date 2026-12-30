@@ -25,24 +25,24 @@ export default function BookingFooter() {
             </h3>
             <ul className="mt-4 space-y-2.5 text-[13.5px] text-[#475569]">
               <li>
-                <a href="#kham-pha" className="hover:text-[#1E7EB0] transition-colors">
+                <Link href="/tim-san" className="hover:text-[#1E7EB0] transition-colors">
+                  Tìm sân hoặc phòng trống
+                </Link>
+              </li>
+              <li>
+                <Link href="/#kham-pha" className="hover:text-[#1E7EB0] transition-colors">
                   Cơ sở đang có giờ trống
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#dat-thu" className="hover:text-[#1E7EB0] transition-colors">
+                <Link href="/#dat-thu" className="hover:text-[#1E7EB0] transition-colors">
                   Đặt thử khung giờ
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#cach-hoat-dong" className="hover:text-[#1E7EB0] transition-colors">
-                  Cam kết ĐặtChỗ
-                </a>
-              </li>
-              <li>
-                <a href="#tinh-nang" className="hover:text-[#1E7EB0] transition-colors">
+                <Link href="/#tinh-nang" className="hover:text-[#1E7EB0] transition-colors">
                   Cách hoạt động
-                </a>
+                </Link>
               </li>
             </ul>
           </div>

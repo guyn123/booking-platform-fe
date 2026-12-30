@@ -12,7 +12,7 @@ export function PublicVenueHeader() {
             aria-hidden="true"
           />
           <Link
-            href="/"
+            href="/tim-san"
             className="hidden sm:inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#475569] hover:text-[#1E7EB0] transition-colors"
           >
             <svg
@@ -22,15 +22,15 @@ export function PublicVenueHeader() {
               fill="none"
               aria-hidden="true"
             >
+              <circle cx="7.2" cy="7.2" r="4.5" stroke="currentColor" strokeWidth="1.7" />
               <path
-                d="M10.5 3.5L6 8L10.5 12.5"
+                d="M10.8 10.8L14 14"
                 stroke="currentColor"
-                strokeWidth="1.8"
+                strokeWidth="1.7"
                 strokeLinecap="round"
-                strokeLinejoin="round"
               />
             </svg>
-            <span>Khám phá cơ sở</span>
+            <span>Tìm sân &amp; phòng</span>
           </Link>
         </div>
 
