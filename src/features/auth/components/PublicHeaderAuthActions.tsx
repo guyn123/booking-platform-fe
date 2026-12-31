@@ -33,10 +33,10 @@ export function PublicHeaderAuthActions({
 
   const isAuthenticated = mounted && Boolean(accessToken);
   const effectiveRole = user?.role ?? tokenRole;
+  const isSuperAdmin = effectiveRole === EAccountRole.SUPER_ADMIN;
   const canManageDashboard =
     effectiveRole === EAccountRole.OWNER ||
-    effectiveRole === EAccountRole.STAFF ||
-    effectiveRole === EAccountRole.SUPER_ADMIN;
+    effectiveRole === EAccountRole.STAFF;
 
   const btnHeight = compact ? 'h-[40px]' : 'h-[42px]';
 
@@ -56,7 +56,18 @@ export function PublicHeaderAuthActions({
         >
           Lịch của tôi
         </Link>
-        {canManageDashboard ? (
+        {isSuperAdmin ? (
+          <Link
+            href={Config.PATHNAME.ADMIN}
+            onClick={onNavigate}
+            className={clsx(
+              'inline-flex items-center justify-center rounded-xl bg-[#0F172A] hover:bg-[#1E293B] px-4 text-[13.5px] font-bold text-white shadow-xs transition-colors',
+              btnHeight,
+            )}
+          >
+            Quản trị hệ thống
+          </Link>
+        ) : canManageDashboard ? (
           <Link
             href={Config.PATHNAME.DASHBOARD}
             onClick={onNavigate}

@@ -18,6 +18,7 @@ export function isValidRole(value: unknown): value is EAccountRole {
 export function getDefaultRouteForRole(role?: EAccountRole): string {
   switch (role) {
     case EAccountRole.SUPER_ADMIN:
+      return Config.PATHNAME.ADMIN;
     case EAccountRole.OWNER:
     case EAccountRole.STAFF:
       return Config.PATHNAME.DASHBOARD;

@@ -29,22 +29,27 @@ export default function AuthRootLayout({
   const user = useUserStore(state => state.user);
   const { handleLogout, isLoggingOut } = useAuthLogout();
 
+  const isSuperAdmin = user?.role === EAccountRole.SUPER_ADMIN;
   const canAccessDashboard =
-    user?.role === EAccountRole.OWNER ||
-    user?.role === EAccountRole.STAFF ||
-    user?.role === EAccountRole.SUPER_ADMIN;
+    user?.role === EAccountRole.OWNER || user?.role === EAccountRole.STAFF;
 
-  const navItems = canAccessDashboard
+  const navItems = isSuperAdmin
     ? [
-        { href: Config.PATHNAME.DASHBOARD, label: 'Quản lý cơ sở' },
-        { href: Config.PATHNAME.MY_BOOKINGS, label: 'Lịch của tôi' },
+        { href: Config.PATHNAME.ADMIN, label: 'Quản trị hệ thống' },
         { href: '/tim-san', label: 'Tìm sân & phòng' },
+        { href: Config.PATHNAME.MY_BOOKINGS, label: 'Lịch của tôi' },
       ]
-    : [
-        { href: Config.PATHNAME.MY_BOOKINGS, label: 'Lịch của tôi' },
-        { href: '/tim-san', label: 'Tìm sân & phòng' },
-        { href: Config.PATHNAME.ONBOARDING, label: 'Mở trang đặt lịch' },
-      ];
+    : canAccessDashboard
+      ? [
+          { href: Config.PATHNAME.DASHBOARD, label: 'Quản lý cơ sở' },
+          { href: Config.PATHNAME.MY_BOOKINGS, label: 'Lịch của tôi' },
+          { href: '/tim-san', label: 'Tìm sân & phòng' },
+        ]
+      : [
+          { href: Config.PATHNAME.MY_BOOKINGS, label: 'Lịch của tôi' },
+          { href: '/tim-san', label: 'Tìm sân & phòng' },
+          { href: Config.PATHNAME.ONBOARDING, label: 'Mở trang đặt lịch' },
+        ];
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col">
