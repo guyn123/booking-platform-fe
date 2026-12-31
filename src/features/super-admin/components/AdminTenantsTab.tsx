@@ -5,6 +5,9 @@ import Link from 'next/link';
 import clsx from 'clsx';
 import { ApiError } from '@/api/Fetcher';
 import { ROLE_LABELS } from '@/features/auth/utils/roleRouting';
+import { useTokenStore } from '@/stores/tokenStore';
+import { useUserStore } from '@/stores/userStore';
+import { EAccountRole } from '@/types/common';
 import { superAdminApi } from '../api/adminApi';
 import {
   AdminPageResponse,
@@ -31,6 +34,11 @@ export function AdminTenantsTab({
   plans,
   onDataMutated,
 }: AdminTenantsTabProps) {
+  const accessToken = useTokenStore(state => state.accessToken);
+  const userRole = useUserStore(state => state.user?.role);
+  const isSuperAdminReady =
+    Boolean(accessToken) && userRole === EAccountRole.SUPER_ADMIN;
+
   const [statusFilter, setStatusFilter] = useState<TenantStatus | ''>('');
   const [planFilter, setPlanFilter] = useState<string>('');
   const [searchInput, setSearchInput] = useState<string>('');
@@ -87,8 +95,11 @@ export function AdminTenantsTab({
   }, [statusFilter, planFilter, appliedQuery, page]);
 
   useEffect(() => {
+    if (!isSuperAdminReady) {
+      return;
+    }
     void fetchTenants();
-  }, [fetchTenants]);
+  }, [isSuperAdminReady, fetchTenants]);
 
   const handleSearchSubmit = (e: FormEvent) => {
     e.preventDefault();

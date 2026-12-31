@@ -426,7 +426,11 @@ export function AdminPlansTab({
                     }
                     className="h-4 w-4 rounded border-[#CBD5E1] accent-[#329DD2]"
                   />
-                  Mở khóa tính năng Báo cáo doanh thu & công suất (`has_reports`)
+                  Mở khóa tính năng Báo cáo doanh thu & công suất (
+                  <code className="text-[12px] bg-[#F1F5F9] px-1 py-0.5 rounded">
+                    has_reports
+                  </code>
+                  )
                 </label>
 
                 <label

@@ -542,7 +542,11 @@ export function AdminResourceTypesTab({
                   htmlFor="rt-attr-schema"
                   className="block text-[13px] font-bold text-[#334155] mb-1"
                 >
-                  Cấu trúc thuộc tính động (`attribute_schema` JSON mảng)
+                  Cấu trúc thuộc tính động (
+                  <code className="text-[12px] bg-[#F1F5F9] px-1 py-0.5 rounded">
+                    attribute_schema
+                  </code>{' '}
+                  — JSON mảng)
                 </label>
                 <textarea
                   id="rt-attr-schema"
@@ -563,7 +567,11 @@ export function AdminResourceTypesTab({
                   htmlFor="rt-filter-schema"
                   className="block text-[13px] font-bold text-[#334155] mb-1"
                 >
-                  Cấu trúc bộ lọc tìm kiếm (`filter_schema` JSON mảng)
+                  Cấu trúc bộ lọc tìm kiếm (
+                  <code className="text-[12px] bg-[#F1F5F9] px-1 py-0.5 rounded">
+                    filter_schema
+                  </code>{' '}
+                  — JSON mảng)
                 </label>
                 <textarea
                   id="rt-filter-schema"
