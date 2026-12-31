@@ -13,6 +13,7 @@ import { resourceApi } from '@/features/resource/api/resourceApi';
 import { VenueResourcesPanel } from '@/features/resource/components/VenueResourcesPanel';
 import { TenantResourceUsageResponse } from '@/features/resource/types';
 import { StaffManagementPanel } from '@/features/staff/components/StaffManagementPanel';
+import { VenueReportsPanel } from '@/features/reports/components/VenueReportsPanel';
 import { VenueImagesPanel } from '@/features/venue-images/components/VenueImagesPanel';
 import { useUserStore } from '@/stores/userStore';
 import { EAccountRole } from '@/types/common';
@@ -32,6 +33,7 @@ import { VenueForm, VenueFormValues } from './VenueForm';
 type EditorTab =
   | 'schedule'
   | 'customer-flags'
+  | 'reports'
   | 'info'
   | 'hours'
   | 'resources'
@@ -700,6 +702,30 @@ export function VenueDashboard() {
                   >
                     Nhân sự
                   </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'reports'}
+                    onClick={() => setActiveTab('reports')}
+                    className={`inline-flex items-center gap-1.5 h-[38px] rounded-lg px-4 text-[13px] font-bold transition-all cursor-pointer ${
+                      activeTab === 'reports'
+                        ? 'bg-[#329DD2] text-white shadow-xs'
+                        : 'text-[#475569] hover:text-[#0F172A]'
+                    }`}
+                  >
+                    <span>Báo cáo</span>
+                    {resourceUsage && !resourceUsage.hasReports && (
+                      <span
+                        className={`rounded px-1.5 py-0.5 text-[10px] font-extrabold ${
+                          activeTab === 'reports'
+                            ? 'bg-white/20 text-white'
+                            : 'bg-[#FFFBEB] text-[#B45309]'
+                        }`}
+                      >
+                        PRO
+                      </span>
+                    )}
+                  </button>
                 </div>
               ) : (
                 <div
@@ -783,6 +809,13 @@ export function VenueDashboard() {
                 />
               ) : activeTab === 'staff' ? (
                 <StaffManagementPanel timezone={selectedVenue.timezone} />
+              ) : activeTab === 'reports' ? (
+                <VenueReportsPanel
+                  key={selectedVenue.id}
+                  venueId={selectedVenue.id}
+                  venueName={selectedVenue.name}
+                  totalVenueCount={venues.length}
+                />
               ) : (
                 <VenueBankAccountPanel
                   key={selectedVenue.id}
