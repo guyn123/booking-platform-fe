@@ -5,13 +5,33 @@ import {
 } from '@/features/discovery/api/discoveryServerApi';
 import { DiscoverySearchClient } from '@/features/discovery/components/DiscoverySearchClient';
 import { parseDiscoverySearchParams } from '@/features/discovery/utils/discoveryHelpers';
+import { buildAbsoluteUrl, SITE_NAME } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
+const PAGE_TITLE = 'Tìm sân thể thao & phòng học nhóm trống';
+const PAGE_DESCRIPTION =
+  'Tìm kiếm sân cầu lông, bóng đá mini, pickleball, tennis và phòng học nhóm theo khu vực, thuộc tính sân và khung giờ trống thực tế trên ĐặtChỗ.';
+
 export const metadata: Metadata = {
-  title: 'Tìm sân thể thao & phòng học nhóm trống | ĐặtChỗ',
-  description:
-    'Tìm kiếm sân cầu lông, bóng đá mini, pickleball, tennis và phòng học nhóm theo khu vực, thuộc tính sân và khung giờ trống thực tế trên ĐặtChỗ.',
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
+  alternates: {
+    canonical: buildAbsoluteUrl('/tim-san'),
+  },
+  openGraph: {
+    title: `${PAGE_TITLE} | ${SITE_NAME}`,
+    description: PAGE_DESCRIPTION,
+    url: buildAbsoluteUrl('/tim-san'),
+    siteName: SITE_NAME,
+    type: 'website',
+    locale: 'vi_VN',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `${PAGE_TITLE} | ${SITE_NAME}`,
+    description: PAGE_DESCRIPTION,
+  },
 };
 
 interface TimSanPageProps {
