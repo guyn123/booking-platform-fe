@@ -3,6 +3,9 @@
 import { FormEvent, Fragment, useCallback, useEffect, useState } from 'react';
 import clsx from 'clsx';
 import { ApiError } from '@/api/Fetcher';
+import { useTokenStore } from '@/stores/tokenStore';
+import { useUserStore } from '@/stores/userStore';
+import { EAccountRole } from '@/types/common';
 import { superAdminApi } from '../api/adminApi';
 import { AdminAuditLogPageResponse } from '../types';
 import {
@@ -13,6 +16,11 @@ import {
 const PAGE_SIZE = 25;
 
 export function AdminAuditLogsTab() {
+  const accessToken = useTokenStore(state => state.accessToken);
+  const userRole = useUserStore(state => state.user?.role);
+  const isSuperAdminReady =
+    Boolean(accessToken) && userRole === EAccountRole.SUPER_ADMIN;
+
   const [actionFilter, setActionFilter] = useState<string>('');
   const [targetTypeFilter, setTargetTypeFilter] = useState<string>('');
   const [actorRoleFilter, setActorRoleFilter] = useState<string>('');
@@ -62,8 +70,11 @@ export function AdminAuditLogsTab() {
   ]);
 
   useEffect(() => {
+    if (!isSuperAdminReady) {
+      return;
+    }
     void fetchLogs();
-  }, [fetchLogs]);
+  }, [isSuperAdminReady, fetchLogs]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -91,7 +102,7 @@ export function AdminAuditLogsTab() {
           id="admin-audit-heading"
           className="text-[18px] font-extrabold text-[#0F172A]"
         >
-          Nhật ký kiểm toán hệ thống (`audit_log`)
+          Nhật ký kiểm toán hệ thống
         </h2>
         <p className="text-[13.5px] text-[#64748B] mt-0.5">
           Bản ghi chỉ-đọc lưu vết toàn bộ thao tác nhạy cảm: khóa/mở tổ chức,
@@ -102,7 +113,7 @@ export function AdminAuditLogsTab() {
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl border border-[#E2E8F0] bg-white p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3"
+        className="rounded-2xl border border-[#E2E8F0] bg-white p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
       >
         <input
           type="search"
@@ -163,8 +174,15 @@ export function AdminAuditLogsTab() {
           <option value="SYSTEM">SYSTEM</option>
         </select>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
+          <label
+            htmlFor="audit-from-date"
+            className="text-[12px] font-semibold text-[#64748B] shrink-0"
+          >
+            Từ
+          </label>
           <input
+            id="audit-from-date"
             type="date"
             aria-label="Từ ngày"
             value={fromDate}
@@ -172,9 +190,19 @@ export function AdminAuditLogsTab() {
               setPage(0);
               setFromDate(e.target.value);
             }}
-            className="h-[38px] w-1/2 rounded-xl border border-[#E2E8F0] px-2 text-[12.5px] text-[#0F172A]"
+            className="h-[38px] flex-1 min-w-[140px] rounded-xl border border-[#E2E8F0] px-2.5 text-[13px] text-[#0F172A]"
           />
+        </div>
+
+        <div className="flex items-center gap-2">
+          <label
+            htmlFor="audit-to-date"
+            className="text-[12px] font-semibold text-[#64748B] shrink-0"
+          >
+            Đến
+          </label>
           <input
+            id="audit-to-date"
             type="date"
             aria-label="Đến ngày"
             value={toDate}
@@ -182,21 +210,21 @@ export function AdminAuditLogsTab() {
               setPage(0);
               setToDate(e.target.value);
             }}
-            className="h-[38px] w-1/2 rounded-xl border border-[#E2E8F0] px-2 text-[12.5px] text-[#0F172A]"
+            className="h-[38px] flex-1 min-w-[140px] rounded-xl border border-[#E2E8F0] px-2.5 text-[13px] text-[#0F172A]"
           />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="sm:col-span-2 flex items-center justify-end gap-2">
           <button
             type="submit"
-            className="flex-1 h-[38px] rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-[13px] font-bold text-white cursor-pointer"
+            className="h-[38px] rounded-xl bg-[#0F172A] hover:bg-[#1E293B] px-5 text-[13px] font-bold text-white cursor-pointer"
           >
             Tra cứu
           </button>
           <button
             type="button"
             onClick={resetFilters}
-            className="h-[38px] rounded-xl border border-[#E2E8F0] px-3 text-[12.5px] font-semibold text-[#475569] hover:bg-[#F8FAFC] cursor-pointer"
+            className="h-[38px] rounded-xl border border-[#E2E8F0] px-4 text-[12.5px] font-semibold text-[#475569] hover:bg-[#F8FAFC] cursor-pointer"
           >
             Xóa lọc
           </button>

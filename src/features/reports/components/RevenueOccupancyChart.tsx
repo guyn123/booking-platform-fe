@@ -142,7 +142,7 @@ export function RevenueOccupancyChart({
           </div>
 
           <div
-            className="flex items-center gap-1.5 px-1 pt-2"
+            className="flex items-center gap-1.5 px-3 pt-2"
             style={{
               minWidth: `${Math.max(420, dailySeries.length * 18)}px`,
             }}
@@ -151,14 +151,18 @@ export function RevenueOccupancyChart({
               const showLabel =
                 idx === 0 ||
                 idx === dailySeries.length - 1 ||
-                idx % labelStep === 0;
+                (idx % labelStep === 0 && dailySeries.length - 1 - idx >= 2);
               return (
-                <span
+                <div
                   key={point.date}
-                  className="flex-1 text-center text-[10.5px] font-semibold text-[#64748B] truncate"
+                  className="flex-1 flex justify-center overflow-visible"
                 >
-                  {showLabel ? formatShortDay(point.date) : ''}
-                </span>
+                  {showLabel && (
+                    <span className="text-[10.5px] font-semibold text-[#64748B] whitespace-nowrap">
+                      {formatShortDay(point.date)}
+                    </span>
+                  )}
+                </div>
               );
             })}
           </div>

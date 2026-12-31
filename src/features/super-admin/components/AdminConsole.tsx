@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import clsx from 'clsx';
 import { ApiError } from '@/api/Fetcher';
+import { useTokenStore } from '@/stores/tokenStore';
 import { useUserStore } from '@/stores/userStore';
 import { EAccountRole } from '@/types/common';
 import { superAdminApi } from '../api/adminApi';
@@ -26,7 +27,10 @@ const TABS: { key: AdminTabKey; label: string }[] = [
 ];
 
 export function AdminConsole() {
+  const accessToken = useTokenStore(state => state.accessToken);
   const user = useUserStore(state => state.user);
+  const isSuperAdminReady =
+    Boolean(accessToken) && user?.role === EAccountRole.SUPER_ADMIN;
   const [activeTab, setActiveTab] = useState<AdminTabKey>('tenants');
 
   const [overview, setOverview] = useState<AdminOverviewResponse | null>(null);
@@ -61,11 +65,11 @@ export function AdminConsole() {
   }, []);
 
   useEffect(() => {
-    if (user && user.role !== EAccountRole.SUPER_ADMIN) {
+    if (!isSuperAdminReady) {
       return;
     }
     void loadCoreData();
-  }, [user, loadCoreData]);
+  }, [isSuperAdminReady, loadCoreData]);
 
   if (user && user.role !== EAccountRole.SUPER_ADMIN) {
     return (
