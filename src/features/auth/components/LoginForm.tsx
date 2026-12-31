@@ -211,30 +211,12 @@ export function LoginForm() {
         </div>
 
         <div>
-          <div className="flex items-center justify-between mb-1.5">
-            <label
-              htmlFor="login-password"
-              className="block text-[13px] font-semibold text-[#0F172A]"
-            >
-              Mật khẩu
-            </label>
-            <div className="flex items-center gap-3">
-              <Link
-                href={Config.PATHNAME.FORGOT_PASSWORD}
-                className="text-[12px] font-semibold text-[#64748B] hover:text-[#1E7EB0] hover:underline"
-              >
-                Quên mật khẩu?
-              </Link>
-              <button
-                type="button"
-                onClick={() => setShowPassword(prev => !prev)}
-                aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                className="text-[12px] font-semibold text-[#1E7EB0] hover:underline cursor-pointer"
-              >
-                {showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-              </button>
-            </div>
-          </div>
+          <label
+            htmlFor="login-password"
+            className="block text-[13px] font-semibold text-[#0F172A] mb-1.5"
+          >
+            Mật khẩu
+          </label>
           <input
             id="login-password"
             type={showPassword ? 'text' : 'password'}
@@ -260,6 +242,22 @@ export function LoginForm() {
               {errors.password.message}
             </p>
           )}
+          <div className="mt-2 flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => setShowPassword(prev => !prev)}
+              aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+              className="text-[12.5px] font-semibold text-[#1E7EB0] hover:underline cursor-pointer"
+            >
+              {showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+            </button>
+            <Link
+              href={Config.PATHNAME.FORGOT_PASSWORD}
+              className="text-[12.5px] font-semibold text-[#64748B] hover:text-[#1E7EB0] hover:underline"
+            >
+              Quên mật khẩu?
+            </Link>
+          </div>
         </div>
 
         <button
