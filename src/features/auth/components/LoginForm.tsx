@@ -37,10 +37,13 @@ export function LoginForm() {
 
   const prefilledEmail = searchParams.get('email') ?? '';
   const justRegistered = searchParams.get('registered') === '1';
+  const justVerified = searchParams.get('verified') === '1';
+  const justReset = searchParams.get('reset') === '1';
   const nextPath = searchParams.get('next');
 
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
 
   const {
     register,
@@ -57,6 +60,7 @@ export function LoginForm() {
 
   const onSubmit = async (values: LoginFormValues) => {
     setFormError(null);
+    setUnverifiedEmail(null);
     try {
       const session = await authApi.login(values);
       setSession(session);
@@ -70,6 +74,9 @@ export function LoginForm() {
       router.replace(targetPath);
     } catch (error) {
       if (error instanceof ApiError) {
+        if (error.code === 'EMAIL_NOT_VERIFIED') {
+          setUnverifiedEmail(values.email.trim());
+        }
         if (error.fieldErrors) {
           if (error.fieldErrors.email) {
             setError('email', { message: error.fieldErrors.email });
@@ -101,7 +108,7 @@ export function LoginForm() {
         Nhập email và mật khẩu để truy cập lịch đặt chỗ hoặc quản lý cơ sở.
       </p>
 
-      {justRegistered && (
+      {(justRegistered || justVerified || justReset) && (
         <div
           role="status"
           className="mt-5 flex items-start gap-2.5 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] px-3.5 py-3 text-[13px] font-semibold text-[#059669]"
@@ -123,32 +130,50 @@ export function LoginForm() {
               strokeLinejoin="round"
             />
           </svg>
-          <span>Đăng ký tài khoản thành công. Vui lòng đăng nhập để tiếp tục.</span>
+          <span>
+            {justVerified
+              ? 'Xác thực email thành công! Bạn có thể đăng nhập ngay bây giờ.'
+              : justReset
+                ? 'Đặt lại mật khẩu thành công! Vui lòng đăng nhập bằng mật khẩu mới.'
+                : 'Đăng ký tài khoản thành công. Vui lòng đăng nhập để tiếp tục.'}
+          </span>
         </div>
       )}
 
       {formError && (
         <div
           role="alert"
-          className="mt-5 flex items-start gap-2.5 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-3 text-[13px] font-semibold text-[#B91C1C]"
+          className="mt-5 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-3 text-[13px] font-semibold text-[#B91C1C]"
         >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 16 16"
-            fill="none"
-            className="mt-0.5 shrink-0"
-            aria-hidden="true"
-          >
-            <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.6" />
-            <path
-              d="M8 4.8V8.5M8 11.2H8.01"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-            />
-          </svg>
-          <span>{formError}</span>
+          <div className="flex items-start gap-2.5">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              className="mt-0.5 shrink-0"
+              aria-hidden="true"
+            >
+              <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.6" />
+              <path
+                d="M8 4.8V8.5M8 11.2H8.01"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+              />
+            </svg>
+            <span>{formError}</span>
+          </div>
+          {unverifiedEmail && (
+            <div className="mt-2.5 pl-6">
+              <Link
+                href={`${Config.PATHNAME.VERIFY_EMAIL}?email=${encodeURIComponent(unverifiedEmail)}`}
+                className="inline-flex items-center gap-1 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] px-3 py-1.5 text-[12px] font-bold text-white transition-colors"
+              >
+                Nhập mã OTP xác thực email ngay →
+              </Link>
+            </div>
+          )}
         </div>
       )}
 
@@ -193,14 +218,22 @@ export function LoginForm() {
             >
               Mật khẩu
             </label>
-            <button
-              type="button"
-              onClick={() => setShowPassword(prev => !prev)}
-              aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-              className="text-[12px] font-semibold text-[#1E7EB0] hover:underline cursor-pointer"
-            >
-              {showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-            </button>
+            <div className="flex items-center gap-3">
+              <Link
+                href={Config.PATHNAME.FORGOT_PASSWORD}
+                className="text-[12px] font-semibold text-[#64748B] hover:text-[#1E7EB0] hover:underline"
+              >
+                Quên mật khẩu?
+              </Link>
+              <button
+                type="button"
+                onClick={() => setShowPassword(prev => !prev)}
+                aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                className="text-[12px] font-semibold text-[#1E7EB0] hover:underline cursor-pointer"
+              >
+                {showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+              </button>
+            </div>
           </div>
           <input
             id="login-password"

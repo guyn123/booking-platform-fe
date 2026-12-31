@@ -69,10 +69,10 @@ export function RegisterForm() {
       });
 
       const params = new URLSearchParams({
-        registered: '1',
+        sent: '1',
         email: values.email.trim(),
       });
-      router.replace(`${Config.PATHNAME.LOGIN}?${params.toString()}`);
+      router.replace(`${Config.PATHNAME.VERIFY_EMAIL}?${params.toString()}`);
     } catch (error) {
       if (error instanceof ApiError) {
         if (error.code === 'EMAIL_ALREADY_EXISTS') {

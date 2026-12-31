@@ -1,10 +1,53 @@
 import Link from 'next/link';
 import BookingBrandMark from '@/components/common/BookingBrandMark';
 
+export type AuthPageMode =
+  | 'login'
+  | 'register'
+  | 'verify-email'
+  | 'forgot-password'
+  | 'reset-password';
+
 interface AuthPageShellProps {
-  mode: 'login' | 'register';
+  mode: AuthPageMode;
   children: React.ReactNode;
 }
+
+const SHELL_COPY: Record<
+  AuthPageMode,
+  { badge: string; title: string; subtitle: string }
+> = {
+  login: {
+    badge: 'Chào mừng trở lại ĐặtChỗ',
+    title: 'Quản lý lịch chơi và cơ sở chỉ trong một nơi.',
+    subtitle:
+      'Theo dõi lịch đã đặt, kiểm tra giờ trống yêu thích hoặc vận hành hệ thống sân thể thao và phòng học nhóm của bạn.',
+  },
+  register: {
+    badge: 'Bắt đầu miễn phí cùng ĐặtChỗ',
+    title: 'Đặt sân nhanh. Mở trang đặt lịch chỉ trong 5 phút.',
+    subtitle:
+      'Tạo tài khoản ngay để giữ khung giờ đẹp không trùng lịch hoặc thiết lập trang đặt chỗ riêng cho cơ sở.',
+  },
+  'verify-email': {
+    badge: 'Bảo mật tài khoản bằng OTP',
+    title: 'Xác thực email để kích hoạt tài khoản của bạn.',
+    subtitle:
+      'Mã OTP 6 chữ số đã được gửi tới hộp thư email giúp bảo vệ tài khoản và đảm bảo bạn luôn nhận được thông báo lịch đặt.',
+  },
+  'forgot-password': {
+    badge: 'Khôi phục quyền truy cập',
+    title: 'Lấy lại mật khẩu an toàn chỉ trong vài bước.',
+    subtitle:
+      'Nhập địa chỉ email đã đăng ký để nhận mã OTP 6 số đặt lại mật khẩu nhanh chóng.',
+  },
+  'reset-password': {
+    badge: 'Đặt mật khẩu mới',
+    title: 'Bảo vệ tài khoản bằng mật khẩu mới mạnh hơn.',
+    subtitle:
+      'Sau khi đặt lại mật khẩu thành công, toàn bộ phiên đăng nhập cũ sẽ tự động đăng xuất để đảm bảo an toàn.',
+  },
+};
 
 const AUTH_PROMISES = [
   {
@@ -22,7 +65,7 @@ const AUTH_PROMISES = [
 ];
 
 export function AuthPageShell({ mode, children }: AuthPageShellProps) {
-  const isLogin = mode === 'login';
+  const copy = SHELL_COPY[mode];
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col">
@@ -71,21 +114,15 @@ export function AuthPageShell({ mode, children }: AuthPageShellProps) {
                   className="h-1.5 w-1.5 rounded-full bg-[#EB2F33] ring-2 ring-white/80"
                   aria-hidden="true"
                 />
-                {isLogin
-                  ? 'Chào mừng trở lại ĐặtChỗ'
-                  : 'Bắt đầu miễn phí cùng ĐặtChỗ'}
+                {copy.badge}
               </span>
 
               <h2 className="mt-5 text-[34px] font-extrabold leading-[1.12] tracking-[-0.03em]">
-                {isLogin
-                  ? 'Quản lý lịch chơi và cơ sở chỉ trong một nơi.'
-                  : 'Đặt sân nhanh. Mở trang đặt lịch chỉ trong 5 phút.'}
+                {copy.title}
               </h2>
 
               <p className="mt-3.5 text-[15px] leading-[1.68] text-white/90">
-                {isLogin
-                  ? 'Theo dõi lịch đã đặt, kiểm tra giờ trống yêu thích hoặc vận hành hệ thống sân thể thao và phòng học nhóm của bạn.'
-                  : 'Tạo tài khoản ngay để giữ khung giờ đẹp không trùng lịch hoặc thiết lập trang đặt chỗ riêng cho cơ sở.'}
+                {copy.subtitle}
               </p>
 
               <ul className="mt-8 space-y-4">
