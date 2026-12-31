@@ -16,6 +16,77 @@ import {
   formatPriceRange,
   getTodayIsoInTimezone,
 } from '@/features/public-booking/utils/publicBookingHelpers';
+import { PublicVenueDetailResponse } from '@/features/public-booking/types';
+import { buildAbsoluteUrl, serializeJsonLd, SITE_NAME } from '@/lib/seo';
+
+const SCHEMA_DAY_NAMES: Record<number, string> = {
+  1: 'Monday',
+  2: 'Tuesday',
+  3: 'Wednesday',
+  4: 'Thursday',
+  5: 'Friday',
+  6: 'Saturday',
+  7: 'Sunday',
+};
+
+function buildVenueJsonLd(
+  venue: PublicVenueDetailResponse,
+): Record<string, unknown> {
+  const hasSports = venue.resourceTypes.some(rt => rt.category === 'THE_THAO');
+  const images = (venue.images ?? [])
+    .slice(0, 6)
+    .map(img => resolvePublicImageUrl(img.url))
+    .filter(Boolean);
+
+  const schema: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': hasSports ? 'SportsActivityLocation' : 'LocalBusiness',
+    name: venue.name,
+    url: buildAbsoluteUrl(`/${encodeURIComponent(venue.slug)}`),
+    description:
+      venue.description?.trim() ||
+      `${venue.name} tại ${formatFullAddress(venue)} — đặt lịch trực tuyến trên ${SITE_NAME}.`,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: venue.address,
+      addressLocality: venue.district || venue.city,
+      addressRegion: venue.city,
+      addressCountry: 'VN',
+    },
+  };
+
+  if (venue.phone) {
+    schema.telephone = venue.phone;
+  }
+  if (images.length > 0) {
+    schema.image = images;
+  }
+  if (venue.latitude !== null && venue.longitude !== null) {
+    schema.geo = {
+      '@type': 'GeoCoordinates',
+      latitude: venue.latitude,
+      longitude: venue.longitude,
+    };
+  }
+  if (venue.minPricePerHour !== null || venue.maxPricePerHour !== null) {
+    schema.priceRange = formatPriceRange(
+      venue.minPricePerHour,
+      venue.maxPricePerHour,
+    );
+  }
+  if (venue.openingHours && venue.openingHours.length > 0) {
+    schema.openingHoursSpecification = venue.openingHours
+      .filter(h => SCHEMA_DAY_NAMES[h.dayOfWeek])
+      .map(h => ({
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: SCHEMA_DAY_NAMES[h.dayOfWeek],
+        opens: h.openTime.slice(0, 5),
+        closes: h.closeTime.slice(0, 5),
+      }));
+  }
+
+  return schema;
+}
 
 export const dynamic = 'force-dynamic';
 
@@ -59,15 +130,30 @@ export async function generateMetadata({
     ? resolvePublicImageUrl(venue.images[0].url)
     : undefined;
 
+  const canonicalUrl = buildAbsoluteUrl(`/${encodeURIComponent(venue.slug)}`);
+
   return {
-    title: `${venue.name} — Đặt lịch trực tuyến | ĐặtChỗ`,
+    title: `${venue.name} — Đặt lịch trực tuyến`,
     description,
+    alternates: {
+      canonical: canonicalUrl,
+    },
     openGraph: {
-      title: `${venue.name} | ĐặtChỗ`,
+      title: `${venue.name} | ${SITE_NAME}`,
       description,
+      url: canonicalUrl,
+      siteName: SITE_NAME,
       type: 'website',
       locale: 'vi_VN',
-      ...(coverImage ? { images: [{ url: coverImage }] } : {}),
+      ...(coverImage
+        ? { images: [{ url: coverImage, alt: venue.name }] }
+        : {}),
+    },
+    twitter: {
+      card: coverImage ? 'summary_large_image' : 'summary',
+      title: `${venue.name} | ${SITE_NAME}`,
+      description,
+      ...(coverImage ? { images: [coverImage] } : {}),
     },
   };
 }
@@ -149,8 +235,14 @@ export default async function PublicVenuePage({
   const initialAvailabilityError =
     availabilityResult.status === 'error' ? availabilityResult.message : null;
 
+  const venueJsonLd = buildVenueJsonLd(venue);
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(venueJsonLd) }}
+      />
       <PublicVenueHeader />
 
       <VenueHeroBanner venue={venue} todayDayOfWeek={todayDayOfWeek} />
