@@ -48,6 +48,7 @@ const AUTH_NO_REFRESH_PATHS = [
   '/auth/forgot-password',
   '/auth/reset-password',
   '/auth/verify-email',
+  '/auth/resend-verification-otp',
 ];
 
 const isNoRefreshEndpoint = (url?: string): boolean => {

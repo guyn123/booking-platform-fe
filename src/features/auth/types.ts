@@ -16,3 +16,14 @@ export interface RegisterPayload {
   fullName: string;
   phone?: string;
 }
+
+export interface VerifyEmailPayload {
+  email: string;
+  otp: string;
+}
+
+export interface ResetPasswordPayload {
+  email: string;
+  otp: string;
+  newPassword: string;
+}
