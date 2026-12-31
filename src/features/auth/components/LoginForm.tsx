@@ -15,6 +15,7 @@ import {
   getDefaultRouteForRole,
   isSafeRedirectPath,
 } from '../utils/roleRouting';
+import { PasswordVisibilityToggle } from './PasswordVisibilityToggle';
 
 interface LoginFormValues {
   email: string;
@@ -217,22 +218,28 @@ export function LoginForm() {
           >
             Mật khẩu
           </label>
-          <input
-            id="login-password"
-            type={showPassword ? 'text' : 'password'}
-            autoComplete="current-password"
-            placeholder="Nhập mật khẩu"
-            aria-invalid={Boolean(errors.password)}
-            aria-describedby={
-              errors.password ? 'login-password-error' : undefined
-            }
-            {...register('password')}
-            className={`w-full h-[46px] rounded-xl px-3.5 border bg-white text-[14px] text-[#0F172A] placeholder:text-[#94A3B8] transition-all focus:outline-none focus:ring-4 ${
-              errors.password
-                ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
-                : 'border-[#CBD5E1] focus:border-[#329DD2] focus:ring-[#329DD2]/15'
-            }`}
-          />
+          <div className="relative">
+            <input
+              id="login-password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              placeholder="Nhập mật khẩu"
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={
+                errors.password ? 'login-password-error' : undefined
+              }
+              {...register('password')}
+              className={`w-full h-[46px] rounded-xl pl-3.5 pr-11 border bg-white text-[14px] text-[#0F172A] placeholder:text-[#94A3B8] transition-all focus:outline-none focus:ring-4 [&::-ms-reveal]:hidden [&::-ms-clear]:hidden ${
+                errors.password
+                  ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
+                  : 'border-[#CBD5E1] focus:border-[#329DD2] focus:ring-[#329DD2]/15'
+              }`}
+            />
+            <PasswordVisibilityToggle
+              visible={showPassword}
+              onToggle={() => setShowPassword(prev => !prev)}
+            />
+          </div>
           {errors.password && (
             <p
               id="login-password-error"
@@ -242,15 +249,7 @@ export function LoginForm() {
               {errors.password.message}
             </p>
           )}
-          <div className="mt-2 flex items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={() => setShowPassword(prev => !prev)}
-              aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-              className="text-[12.5px] font-semibold text-[#1E7EB0] hover:underline cursor-pointer"
-            >
-              {showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-            </button>
+          <div className="mt-2 flex justify-end">
             <Link
               href={Config.PATHNAME.FORGOT_PASSWORD}
               className="text-[12.5px] font-semibold text-[#64748B] hover:text-[#1E7EB0] hover:underline"

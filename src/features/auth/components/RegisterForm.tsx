@@ -9,6 +9,7 @@ import * as yup from 'yup';
 import { ApiError } from '@/api/Fetcher';
 import Config from '@/config';
 import { authApi } from '../api/authApi';
+import { PasswordVisibilityToggle } from './PasswordVisibilityToggle';
 
 interface RegisterFormValues {
   fullName: string;
@@ -42,6 +43,7 @@ const registerSchema: yup.ObjectSchema<RegisterFormValues> = yup.object({
 export function RegisterForm() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
   const {
@@ -96,8 +98,12 @@ export function RegisterForm() {
     }
   };
 
-  const getInputClass = (hasError: boolean) =>
-    `w-full h-[46px] rounded-xl px-3.5 border bg-white text-[14px] text-[#0F172A] placeholder:text-[#94A3B8] transition-all focus:outline-none focus:ring-4 ${
+  const getInputClass = (hasError: boolean, withToggle = false) =>
+    `w-full h-[46px] rounded-xl ${
+      withToggle
+        ? 'pl-3.5 pr-11 [&::-ms-reveal]:hidden [&::-ms-clear]:hidden'
+        : 'px-3.5'
+    } border bg-white text-[14px] text-[#0F172A] placeholder:text-[#94A3B8] transition-all focus:outline-none focus:ring-4 ${
       hasError
         ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
         : 'border-[#CBD5E1] focus:border-[#329DD2] focus:ring-[#329DD2]/15'
@@ -204,34 +210,30 @@ export function RegisterForm() {
         </div>
 
         <div>
-          <div className="flex items-center justify-between mb-1.5">
-            <label
-              htmlFor="register-password"
-              className="block text-[13px] font-semibold text-[#0F172A]"
-            >
-              Mật khẩu
-            </label>
-            <button
-              type="button"
-              onClick={() => setShowPassword(prev => !prev)}
-              aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-              className="text-[12px] font-semibold text-[#1E7EB0] hover:underline cursor-pointer"
-            >
-              {showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-            </button>
+          <label
+            htmlFor="register-password"
+            className="block text-[13px] font-semibold text-[#0F172A] mb-1.5"
+          >
+            Mật khẩu
+          </label>
+          <div className="relative">
+            <input
+              id="register-password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              placeholder="Tối thiểu 8 ký tự"
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={
+                errors.password ? 'register-password-error' : undefined
+              }
+              {...register('password')}
+              className={getInputClass(Boolean(errors.password), true)}
+            />
+            <PasswordVisibilityToggle
+              visible={showPassword}
+              onToggle={() => setShowPassword(prev => !prev)}
+            />
           </div>
-          <input
-            id="register-password"
-            type={showPassword ? 'text' : 'password'}
-            autoComplete="new-password"
-            placeholder="Tối thiểu 8 ký tự"
-            aria-invalid={Boolean(errors.password)}
-            aria-describedby={
-              errors.password ? 'register-password-error' : undefined
-            }
-            {...register('password')}
-            className={getInputClass(Boolean(errors.password))}
-          />
           {errors.password && (
             <p
               id="register-password-error"
@@ -250,20 +252,26 @@ export function RegisterForm() {
           >
             Xác nhận mật khẩu
           </label>
-          <input
-            id="register-confirm-password"
-            type={showPassword ? 'text' : 'password'}
-            autoComplete="new-password"
-            placeholder="Nhập lại mật khẩu"
-            aria-invalid={Boolean(errors.confirmPassword)}
-            aria-describedby={
-              errors.confirmPassword
-                ? 'register-confirm-password-error'
-                : undefined
-            }
-            {...register('confirmPassword')}
-            className={getInputClass(Boolean(errors.confirmPassword))}
-          />
+          <div className="relative">
+            <input
+              id="register-confirm-password"
+              type={showConfirmPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              placeholder="Nhập lại mật khẩu"
+              aria-invalid={Boolean(errors.confirmPassword)}
+              aria-describedby={
+                errors.confirmPassword
+                  ? 'register-confirm-password-error'
+                  : undefined
+              }
+              {...register('confirmPassword')}
+              className={getInputClass(Boolean(errors.confirmPassword), true)}
+            />
+            <PasswordVisibilityToggle
+              visible={showConfirmPassword}
+              onToggle={() => setShowConfirmPassword(prev => !prev)}
+            />
+          </div>
           {errors.confirmPassword && (
             <p
               id="register-confirm-password-error"

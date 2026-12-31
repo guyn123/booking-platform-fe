@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ApiError } from '@/api/Fetcher';
+import { PasswordVisibilityToggle } from '@/features/auth/components/PasswordVisibilityToggle';
 import { formatInstantVietnam } from '@/features/public-booking/utils/publicBookingHelpers';
 import { useTokenStore } from '@/stores/tokenStore';
 import { publicStaffInvitationApi } from '../api/staffApi';
@@ -27,6 +28,7 @@ export function AcceptInviteView() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -211,6 +213,8 @@ export function AcceptInviteView() {
 
   const inputClass =
     'w-full h-[46px] rounded-xl px-3.5 border border-[#CBD5E1] bg-white text-[14px] text-[#0F172A] placeholder:text-[#94A3B8] transition-all focus:outline-none focus:border-[#329DD2] focus:ring-4 focus:ring-[#329DD2]/15';
+  const passwordInputClass =
+    'w-full h-[46px] rounded-xl pl-3.5 pr-11 border border-[#CBD5E1] bg-white text-[14px] text-[#0F172A] placeholder:text-[#94A3B8] transition-all focus:outline-none focus:border-[#329DD2] focus:ring-4 focus:ring-[#329DD2]/15 [&::-ms-reveal]:hidden [&::-ms-clear]:hidden';
 
   return (
     <div className="w-full max-w-[500px] rounded-2xl bg-white border border-[#E2E8F0] shadow-lg shadow-[#0F172A]/[0.05] p-6 sm:p-8 space-y-5">
@@ -313,39 +317,36 @@ export function AcceptInviteView() {
         )}
 
         <div>
-          <div className="flex items-center justify-between mb-1.5">
-            <label
-              htmlFor="invite-password"
-              className="block text-[13px] font-semibold text-[#0F172A]"
-            >
-              {invite.existingAccount
-                ? 'Mật khẩu tài khoản hiện tại'
-                : 'Tạo mật khẩu đăng nhập'}{' '}
-              <span className="text-[#DC2626]">*</span>
-            </label>
-            <button
-              type="button"
-              onClick={() => setShowPassword(prev => !prev)}
-              className="text-[12px] font-semibold text-[#1E7EB0] hover:underline cursor-pointer"
-            >
-              {showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-            </button>
+          <label
+            htmlFor="invite-password"
+            className="block text-[13px] font-semibold text-[#0F172A] mb-1.5"
+          >
+            {invite.existingAccount
+              ? 'Mật khẩu tài khoản hiện tại'
+              : 'Tạo mật khẩu đăng nhập'}{' '}
+            <span className="text-[#DC2626]">*</span>
+          </label>
+          <div className="relative">
+            <input
+              id="invite-password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete={
+                invite.existingAccount ? 'current-password' : 'new-password'
+              }
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              placeholder={
+                invite.existingAccount
+                  ? 'Nhập mật khẩu đang dùng'
+                  : 'Ít nhất 8 ký tự'
+              }
+              className={passwordInputClass}
+            />
+            <PasswordVisibilityToggle
+              visible={showPassword}
+              onToggle={() => setShowPassword(prev => !prev)}
+            />
           </div>
-          <input
-            id="invite-password"
-            type={showPassword ? 'text' : 'password'}
-            autoComplete={
-              invite.existingAccount ? 'current-password' : 'new-password'
-            }
-            value={password}
-            onChange={e => setPassword(e.target.value)}
-            placeholder={
-              invite.existingAccount
-                ? 'Nhập mật khẩu đang dùng'
-                : 'Ít nhất 8 ký tự'
-            }
-            className={inputClass}
-          />
         </div>
 
         {!invite.existingAccount && (
@@ -356,15 +357,21 @@ export function AcceptInviteView() {
             >
               Nhập lại mật khẩu <span className="text-[#DC2626]">*</span>
             </label>
-            <input
-              id="invite-confirm-password"
-              type={showPassword ? 'text' : 'password'}
-              autoComplete="new-password"
-              value={confirmPassword}
-              onChange={e => setConfirmPassword(e.target.value)}
-              placeholder="Nhập lại mật khẩu vừa tạo"
-              className={inputClass}
-            />
+            <div className="relative">
+              <input
+                id="invite-confirm-password"
+                type={showConfirmPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={e => setConfirmPassword(e.target.value)}
+                placeholder="Nhập lại mật khẩu vừa tạo"
+                className={passwordInputClass}
+              />
+              <PasswordVisibilityToggle
+                visible={showConfirmPassword}
+                onToggle={() => setShowConfirmPassword(prev => !prev)}
+              />
+            </div>
           </div>
         )}
 
