@@ -1,10 +1,20 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { ApiError } from '@/api/Fetcher';
+import {
+  SearchableSelect,
+  SearchableSelectOption,
+} from '@/components/common/SearchableSelect';
+import {
+  findProvinceByName,
+  getProvinceSearchKeywords,
+  loadVnAdminUnits,
+  VnProvince,
+} from '@/lib/vnAdminUnits';
 import { venueApi } from '../api/venueApi';
 import { VenueResponse, VenueStatus } from '../types';
 import {
@@ -46,9 +56,13 @@ const venueFormSchema: yup.ObjectSchema<VenueFormValues> = yup.object({
   address: yup
     .string()
     .trim()
-    .required('Địa chỉ không được để trống')
-    .max(255, 'Địa chỉ tối đa 255 ký tự'),
-  ward: yup.string().trim().max(100, 'Phường/Xã tối đa 100 ký tự').default(''),
+    .required('Địa chỉ chi tiết không được để trống')
+    .max(255, 'Địa chỉ chi tiết tối đa 255 ký tự'),
+  ward: yup
+    .string()
+    .trim()
+    .required('Vui lòng chọn Phường / Xã / Đặc khu')
+    .max(100, 'Phường/Xã tối đa 100 ký tự'),
   district: yup
     .string()
     .trim()
@@ -57,7 +71,7 @@ const venueFormSchema: yup.ObjectSchema<VenueFormValues> = yup.object({
   city: yup
     .string()
     .trim()
-    .required('Tỉnh/Thành phố không được để trống')
+    .required('Vui lòng chọn Tỉnh / Thành phố')
     .max(100, 'Tỉnh/Thành phố tối đa 100 ký tự'),
   phone: yup
     .string()
@@ -123,6 +137,36 @@ export function VenueForm({
   const [slugTouched, setSlugTouched] = useState(mode === 'edit');
   const [slugStatus, setSlugStatus] = useState<SlugStatus>('idle');
   const [formError, setFormError] = useState<string | null>(null);
+  const [provinces, setProvinces] = useState<VnProvince[]>([]);
+  const [isLoadingProvinces, setIsLoadingProvinces] = useState(true);
+  const [provincesError, setProvincesError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    setIsLoadingProvinces(true);
+    setProvincesError(null);
+    loadVnAdminUnits()
+      .then(data => {
+        if (active) {
+          setProvinces(data);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setProvincesError(
+            'Không tải được danh mục hành chính. Vui lòng tải lại trang.',
+          );
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setIsLoadingProvinces(false);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const {
     register,
@@ -146,6 +190,44 @@ export function VenueForm({
 
   const watchedName = watch('name');
   const watchedSlug = watch('slug');
+  const watchedCity = watch('city');
+  const watchedWard = watch('ward');
+
+  const selectedProvince = useMemo(
+    () => findProvinceByName(provinces, watchedCity),
+    [provinces, watchedCity],
+  );
+
+  const provinceOptions = useMemo<SearchableSelectOption[]>(
+    () =>
+      provinces.map(province => ({
+        value: province.name,
+        label: province.name,
+        keywords: getProvinceSearchKeywords(province),
+      })),
+    [provinces],
+  );
+
+  const wardOptions = useMemo<SearchableSelectOption[]>(() => {
+    if (!selectedProvince) {
+      return [];
+    }
+    return selectedProvince.wards.map(wardName => ({
+      value: wardName,
+      label: wardName,
+    }));
+  }, [selectedProvince]);
+
+  const handleProvinceChange = (nextCity: string) => {
+    setValue('city', nextCity, { shouldValidate: true, shouldDirty: true });
+    setValue('ward', '', { shouldValidate: false, shouldDirty: true });
+    setValue('district', '', { shouldValidate: false, shouldDirty: true });
+  };
+
+  const handleWardChange = (nextWard: string) => {
+    setValue('ward', nextWard, { shouldValidate: true, shouldDirty: true });
+    setValue('district', '', { shouldValidate: false, shouldDirty: true });
+  };
 
   useEffect(() => {
     if (mode === 'create' && !slugTouched) {
@@ -363,6 +445,84 @@ export function VenueForm({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label
+            htmlFor="venue-city"
+            className="block text-[13px] font-semibold text-[#0F172A] mb-1.5"
+          >
+            Tỉnh / Thành phố <span className="text-[#DC2626]">*</span>
+          </label>
+          <SearchableSelect
+            id="venue-city"
+            value={selectedProvince?.name ?? watchedCity}
+            options={provinceOptions}
+            onChange={handleProvinceChange}
+            placeholder="Chọn Tỉnh / Thành phố"
+            searchPlaceholder="Tìm tỉnh / thành phố (vd: Ha Noi, HCM, Da Nang)..."
+            emptyText="Không tìm thấy tỉnh / thành phố phù hợp"
+            loading={isLoadingProvinces}
+            hasError={Boolean(errors.city)}
+            ariaDescribedBy={errors.city ? 'venue-city-error' : undefined}
+          />
+          {errors.city && (
+            <p
+              id="venue-city-error"
+              role="alert"
+              className="mt-1.5 text-[12px] font-semibold text-[#B91C1C]"
+            >
+              {errors.city.message}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label
+            htmlFor="venue-ward"
+            className="block text-[13px] font-semibold text-[#0F172A] mb-1.5"
+          >
+            Phường / Xã / Đặc khu <span className="text-[#DC2626]">*</span>
+          </label>
+          <SearchableSelect
+            id="venue-ward"
+            value={watchedWard}
+            options={wardOptions}
+            onChange={handleWardChange}
+            placeholder={
+              selectedProvince
+                ? 'Chọn Phường / Xã / Đặc khu'
+                : 'Chọn Tỉnh / Thành phố trước'
+            }
+            searchPlaceholder="Tìm phường / xã / đặc khu (không cần dấu)..."
+            emptyText="Không tìm thấy phường / xã / đặc khu phù hợp"
+            disabled={!selectedProvince}
+            loading={isLoadingProvinces}
+            hasError={Boolean(errors.ward)}
+            ariaDescribedBy={errors.ward ? 'venue-ward-error' : undefined}
+          />
+          {errors.ward && (
+            <p
+              id="venue-ward-error"
+              role="alert"
+              className="mt-1.5 text-[12px] font-semibold text-[#B91C1C]"
+            >
+              {errors.ward.message}
+            </p>
+          )}
+        </div>
+
+        <div className="md:col-span-2 -mt-2">
+          {provincesError ? (
+            <p role="alert" className="text-[12px] font-semibold text-[#B91C1C]">
+              {provincesError}
+            </p>
+          ) : (
+            <p className="text-[12px] text-[#64748B]">
+              Danh mục hành chính 2 cấp mới của Việt Nam (34 Tỉnh/Thành phố ·
+              3.321 Phường/Xã/Đặc khu).
+            </p>
+          )}
+        </div>
+
         <div className="md:col-span-2">
           <label
             htmlFor="venue-address"
@@ -373,7 +533,7 @@ export function VenueForm({
           <input
             id="venue-address"
             type="text"
-            placeholder="Số 123 Nguyễn Trãi"
+            placeholder="Số 78 Nguyễn Trãi (số nhà, tên đường, ngõ/ngách)"
             aria-invalid={Boolean(errors.address)}
             {...register('address')}
             className={getFieldClass(Boolean(errors.address))}
@@ -381,60 +541,6 @@ export function VenueForm({
           {errors.address && (
             <p role="alert" className="mt-1.5 text-[12px] font-semibold text-[#B91C1C]">
               {errors.address.message}
-            </p>
-          )}
-        </div>
-
-        <div>
-          <label
-            htmlFor="venue-ward"
-            className="block text-[13px] font-semibold text-[#0F172A] mb-1.5"
-          >
-            Phường / Xã
-          </label>
-          <input
-            id="venue-ward"
-            type="text"
-            placeholder="Thượng Đình"
-            {...register('ward')}
-            className={getFieldClass(false)}
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor="venue-district"
-            className="block text-[13px] font-semibold text-[#0F172A] mb-1.5"
-          >
-            Quận / Huyện
-          </label>
-          <input
-            id="venue-district"
-            type="text"
-            placeholder="Thanh Xuân"
-            {...register('district')}
-            className={getFieldClass(false)}
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor="venue-city"
-            className="block text-[13px] font-semibold text-[#0F172A] mb-1.5"
-          >
-            Tỉnh / Thành phố <span className="text-[#DC2626]">*</span>
-          </label>
-          <input
-            id="venue-city"
-            type="text"
-            placeholder="Hà Nội"
-            aria-invalid={Boolean(errors.city)}
-            {...register('city')}
-            className={getFieldClass(Boolean(errors.city))}
-          />
-          {errors.city && (
-            <p role="alert" className="mt-1.5 text-[12px] font-semibold text-[#B91C1C]">
-              {errors.city.message}
             </p>
           )}
         </div>

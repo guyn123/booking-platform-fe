@@ -49,7 +49,7 @@ function buildVenueJsonLd(
     address: {
       '@type': 'PostalAddress',
       streetAddress: venue.address,
-      addressLocality: venue.district || venue.city,
+      addressLocality: venue.ward || venue.district || venue.city,
       addressRegion: venue.city,
       addressCountry: 'VN',
     },
