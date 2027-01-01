@@ -263,10 +263,11 @@ export function formatShortTime(timeStr: string | null | undefined): string {
 
 export function formatVenueLocationLine(venue: {
   address?: string | null;
+  ward?: string | null;
   district?: string | null;
   city?: string | null;
 }): string {
-  const parts = [venue.address, venue.district, venue.city]
+  const parts = [venue.address, venue.ward, venue.district, venue.city]
     .map((item) => item?.trim())
     .filter((item): item is string => Boolean(item));
   const unique: string[] = [];

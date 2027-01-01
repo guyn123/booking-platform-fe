@@ -324,7 +324,7 @@ export function SearchFiltersPanel({
               htmlFor="filter-district"
               className="block text-[12px] font-semibold text-[#334155]"
             >
-              Quận / Huyện
+              Phường / Xã / Khu vực
             </label>
             <select
               id="filter-district"
@@ -334,7 +334,7 @@ export function SearchFiltersPanel({
               }
               className="w-full h-[40px] rounded-xl border border-[#CBD5E1] bg-white px-3 text-[13.5px] font-medium text-[#0F172A] focus:border-[#329DD2] focus:outline-none"
             >
-              <option value="">Tất cả quận / huyện</option>
+              <option value="">Tất cả phường / xã</option>
               {availableDistricts.map((dist) => (
                 <option key={dist} value={dist}>
                   {dist}
