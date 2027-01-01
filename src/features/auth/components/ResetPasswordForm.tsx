@@ -9,6 +9,7 @@ import * as yup from 'yup';
 import { ApiError } from '@/api/Fetcher';
 import Config from '@/config';
 import { authApi } from '../api/authApi';
+import { PasswordVisibilityToggle } from './PasswordVisibilityToggle';
 
 interface ResetPasswordValues {
   email: string;
@@ -46,6 +47,7 @@ export function ResetPasswordForm() {
   const justSent = searchParams.get('sent') === '1';
 
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(
     justSent
@@ -127,8 +129,12 @@ export function ResetPasswordForm() {
     }
   };
 
-  const getInputClass = (hasError: boolean) =>
-    `w-full h-[46px] rounded-xl px-3.5 border bg-white text-[14px] text-[#0F172A] placeholder:text-[#94A3B8] transition-all focus:outline-none focus:ring-4 ${
+  const getInputClass = (hasError: boolean, withToggle = false) =>
+    `w-full h-[46px] rounded-xl ${
+      withToggle
+        ? 'pl-3.5 pr-11 [&::-ms-reveal]:hidden [&::-ms-clear]:hidden'
+        : 'px-3.5'
+    } border bg-white text-[14px] text-[#0F172A] placeholder:text-[#94A3B8] transition-all focus:outline-none focus:ring-4 ${
       hasError
         ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
         : 'border-[#CBD5E1] focus:border-[#329DD2] focus:ring-[#329DD2]/15'
@@ -240,30 +246,27 @@ export function ResetPasswordForm() {
         </div>
 
         <div>
-          <div className="flex items-center justify-between mb-1.5">
-            <label
-              htmlFor="reset-new-password"
-              className="block text-[13px] font-semibold text-[#0F172A]"
-            >
-              Mật khẩu mới
-            </label>
-            <button
-              type="button"
-              onClick={() => setShowPassword(prev => !prev)}
-              className="text-[12px] font-semibold text-[#1E7EB0] hover:underline cursor-pointer"
-            >
-              {showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-            </button>
+          <label
+            htmlFor="reset-new-password"
+            className="block text-[13px] font-semibold text-[#0F172A] mb-1.5"
+          >
+            Mật khẩu mới
+          </label>
+          <div className="relative">
+            <input
+              id="reset-new-password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              placeholder="Tối thiểu 8 ký tự"
+              aria-invalid={Boolean(errors.newPassword)}
+              {...register('newPassword')}
+              className={getInputClass(Boolean(errors.newPassword), true)}
+            />
+            <PasswordVisibilityToggle
+              visible={showPassword}
+              onToggle={() => setShowPassword(prev => !prev)}
+            />
           </div>
-          <input
-            id="reset-new-password"
-            type={showPassword ? 'text' : 'password'}
-            autoComplete="new-password"
-            placeholder="Tối thiểu 8 ký tự"
-            aria-invalid={Boolean(errors.newPassword)}
-            {...register('newPassword')}
-            className={getInputClass(Boolean(errors.newPassword))}
-          />
           {errors.newPassword && (
             <p role="alert" className="mt-1.5 text-[12px] font-semibold text-[#B91C1C]">
               {errors.newPassword.message}
@@ -278,15 +281,21 @@ export function ResetPasswordForm() {
           >
             Xác nhận mật khẩu mới
           </label>
-          <input
-            id="reset-confirm-password"
-            type={showPassword ? 'text' : 'password'}
-            autoComplete="new-password"
-            placeholder="Nhập lại mật khẩu mới"
-            aria-invalid={Boolean(errors.confirmPassword)}
-            {...register('confirmPassword')}
-            className={getInputClass(Boolean(errors.confirmPassword))}
-          />
+          <div className="relative">
+            <input
+              id="reset-confirm-password"
+              type={showConfirmPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              placeholder="Nhập lại mật khẩu mới"
+              aria-invalid={Boolean(errors.confirmPassword)}
+              {...register('confirmPassword')}
+              className={getInputClass(Boolean(errors.confirmPassword), true)}
+            />
+            <PasswordVisibilityToggle
+              visible={showConfirmPassword}
+              onToggle={() => setShowConfirmPassword(prev => !prev)}
+            />
+          </div>
           {errors.confirmPassword && (
             <p role="alert" className="mt-1.5 text-[12px] font-semibold text-[#B91C1C]">
               {errors.confirmPassword.message}
